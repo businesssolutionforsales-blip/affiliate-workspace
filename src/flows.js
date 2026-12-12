@@ -463,3 +463,54 @@ export function mergeRecords(db, diff) {
     records: [...diff.new, ...db.records.map((r) => updates.get(r.id) || r)],
   };
 }
+
+export function reminders(rows, now = new Date()) {
+  const stamp = (d) =>
+    d
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "");
+  const escape = (v) =>
+    String(v)
+      .replace(/\\/g, "\\\\")
+      .replace(/\r\n?|\n/g, "\\n")
+      .replace(/[;,]/g, (c) => "\\" + c);
+  const encoder = new TextEncoder();
+  function fold(line) {
+    let len = 0,
+      s = "";
+    for (const ch of line) {
+      const size = encoder.encode(ch).length;
+      if (len + size > 75) {
+        s += "\r\n ";
+        len = 1;
+      }
+      s += ch;
+      len += size;
+    }
+    return s;
+  }
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Affiliate Workspace//Campaign//EN",
+    "CALSCALE:GREGORIAN",
+  ];
+  for (const c of rows)
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:" + escape(c.id) + "@affiliate-workspace.vercel.app",
+      "DTSTAMP:" + stamp(now),
+      "DTSTART:" + stamp(c.due),
+      "DURATION:PT20M",
+      "SUMMARY:" + escape(c.channel + " · " + c.name),
+      "DESCRIPTION:" + escape(c.text),
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "TRIGGER:-PT15M",
+      "DESCRIPTION:" + escape(c.name),
+      "END:VALARM",
+      "END:VEVENT",
+    );
+  return [...lines, "END:VCALENDAR", ""].map(fold).join("\r\n");
+}

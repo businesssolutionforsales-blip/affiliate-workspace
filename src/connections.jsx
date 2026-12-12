@@ -1,8 +1,8 @@
 import React, { useState, useRef } from "react";
 import { use, Card, Zero, cash } from "./ui";
 import { track, day, stats } from "./model";
-import { csv, copy } from "./manage";
-import { reconcile, mergeRecords, secure } from "./flows";
+import { csv, copy, download } from "./manage";
+import { reconcile, mergeRecords, secure, reminders } from "./flows";
 import { Clipboard, Download, Send } from "lucide-react";
 async function request(key, action, body = {}) {
   const res = await fetch("/api/integrations", {
@@ -434,8 +434,8 @@ function Batch({ run }) {
       >
         <p>
           {t(
-            "راجع النص والإفصاح والرابط قبل النشر. الوقت حسب جهازك. التصدير لا ينشر شيئًا. التعديلات المحلية أو التراجع لا تغيّر منشورًا تمت جدولته خارجيًا.",
-            "Check copy, disclosure and URL before scheduling. Times use your device clock. Exports never publish. Local edits and undo cannot change an external schedule.",
+            "راجع النص والإفصاح والرابط قبل النشر. الوقت حسب جهازك. استورد ملف ICS في تقويمك لإضافة النصوص والروابط مع تذكير قبل الموعد بـ١٥ دقيقة. التصدير لا ينشر شيئًا. التعديلات المحلية أو التراجع لا تغيّر منشورًا تمت جدولته خارجيًا.",
+            "Check copy, disclosure and URL before scheduling. Times use your device clock. Import the ICS file into your calendar for copy, links and a 15-minute reminder. Exports never publish. Local edits and undo cannot change an external schedule.",
           )}
         </p>
         <div className="row wrap">
@@ -484,6 +484,21 @@ function Batch({ run }) {
             disabled={!rows.length}
           >
             CSV · {t("الحملة", "Campaign")}
+          </button>
+          <button
+            disabled={!available.some((c) => c.valid && c.due > Date.now())}
+            onClick={() =>
+              download(
+                "campaign.ics",
+                reminders(
+                  available.filter((c) => c.valid && c.due > Date.now()),
+                ),
+                "text/calendar;charset=utf-8",
+              )
+            }
+          >
+            <Download size={15} />
+            {t("تذكيرات قبل النشر", "Posting reminders")} · ICS
           </button>
           <button onClick={() => go("calendar")}>
             {t("التقويم", "Calendar")}

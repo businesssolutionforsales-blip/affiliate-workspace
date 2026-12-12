@@ -343,7 +343,18 @@ function App() {
       (r) => r.date >= day(1 - 2 * days) && r.date <= day(-days),
     );
   const saved = useRef(ls.getItem("affios.v1." + mode));
+  const latest = useRef(db);
+  latest.current = db;
   function commit(next) {
+    if (latest.current !== db) {
+      notify(
+        t(
+          "تغيرت البيانات أثناء الطلب. راجع الحالة قبل إعادة المحاولة.",
+          "Data changed during the request. Check status before retrying.",
+        ),
+      );
+      return false;
+    }
     const key = "affios.v1." + mode;
     if (!validate(next)) {
       notify(

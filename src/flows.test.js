@@ -203,3 +203,19 @@ test("provider requests use fixed destinations and reject past schedules and unb
     JSON.parse(sent[1][1].body).query.includes(JSON.stringify(input.text)),
   );
 });
+import { reminders } from "./flows.js";
+test("calendar export folds UTF-8, escapes line breaks and uses UTC", () => {
+  const data = reminders([
+    {
+      id: "id",
+      channel: "Facebook",
+      name: "مراجعة".repeat(20),
+      due: new Date("2026-12-15T19:00:00+02:00"),
+      text: "Title\r\nEND:VEVENT",
+    },
+  ]);
+  assert.ok(data.includes("DTSTART:20261215T170000Z"));
+  assert.ok(data.includes("TRIGGER:-PT15M"));
+  assert.ok(data.includes("Title\\nEND:VEVENT"));
+  assert.ok(data.split("\r\n").every((x) => Buffer.byteLength(x) <= 75));
+});

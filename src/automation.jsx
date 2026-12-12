@@ -122,14 +122,15 @@ export function Market() {
     [project, pick] = useState(filter("projects")[0]?.id || ""),
     [loading, busy] = useState(false),
     [error, fail] = useState("");
-  async function search(offset = 0) {
+  async function search(offset = 0, term = q) {
+    window.scrollTo(0, 0);
     busy(true);
     fail("");
     show(null);
     try {
       const res = await fetch(
         "/api/programs?" +
-          new URLSearchParams({ q: q.trim(), verified, sort, offset }),
+          new URLSearchParams({ q: term.trim(), verified, sort, offset }),
       );
       if (!res.ok) throw Error();
       show({ ...(await res.json()), offset });
@@ -245,12 +246,7 @@ export function Market() {
                 show(null);
               }}
             >
-              <input
-                tabIndex={-1}
-                type="checkbox"
-                checked={verified}
-                readOnly
-              />
+              {verified && <Check size={15} />}
               {t("الموثّق فقط", "Verified only")}
             </button>
             <button className="primary">
@@ -268,7 +264,7 @@ export function Market() {
               key={w}
               onClick={() => {
                 set(w);
-                show(null);
+                search(0, w);
               }}
             >
               {w}
@@ -286,10 +282,16 @@ export function Market() {
       {result && (
         <>
           <div className="row wrap spread">
-            <b>
-              {t("نتائج الدليل", "Directory results")} · {result.total}　
-              <small>{new Date(result.checked).toLocaleString()}</small>
-            </b>
+            <div className="row wrap">
+              <b>
+                {t("نتائج الدليل", "Directory results")} ·{" "}
+                <bdi>{result.total}</bdi>
+              </b>
+              <small>
+                {t("آخر تحديث", "Updated")} ·{" "}
+                <bdi>{new Date(result.checked).toLocaleString()}</bdi>
+              </small>
+            </div>
             {project ? (
               <select
                 aria-label={t("حفظ في", "Save to")}
