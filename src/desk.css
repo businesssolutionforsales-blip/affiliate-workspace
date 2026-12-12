@@ -1,0 +1,200 @@
+.workdesk {
+  display: grid;
+  grid-template-columns: minmax(330px, 0.83fr) minmax(0, 1.27fr);
+  gap: var(--g);
+  align-items: start;
+}
+.workdesk.expanded {
+  grid-template-columns: minmax(0, 1fr);
+}
+.expanded .deskform {
+  display: none;
+}
+.workdesk .stick {
+  position: sticky;
+  top: 80px;
+}
+.workdesk .sheetpreview {
+  display: block;
+  width: 100%;
+  height: clamp(410px, 58vh, 850px);
+  margin: 10px auto 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.workdesk .phone {
+  max-width: 390px;
+}
+.deskform label,
+.deskform details,
+.deskform select + button {
+  margin-block: 12px;
+}
+.deskform .fields {
+  margin-block: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.deskform label {
+  min-width: 0;
+}
+.deskform .fields label {
+  margin: 0;
+}
+.deskform .palettes {
+  margin-block: 18px;
+  gap: 6px;
+}
+.palettes i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 100%;
+}
+.palettes button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.artboard canvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 66vh;
+  box-shadow: 0 6px 30px #0002;
+  margin: 12px auto 22px;
+}
+.artboard .row:last-child {
+  justify-content: center;
+}
+.reportStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.reportStats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--field);
+  border-radius: 12px;
+  padding: 16px;
+}
+.reportStats strong {
+  font-size: clamp(19px, 2vw, 30px);
+  text-align: match-parent;
+}
+.resultsTable {
+  overflow: auto;
+  max-height: 580px;
+  margin-top: 14px;
+}
+.resultsTable td:first-child,
+.resultsTable th:first-child {
+  white-space: normal;
+  min-width: 160px;
+  max-width: 315px;
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+.resultsTable input {
+  width: 90px;
+  direction: ltr;
+}
+.resultsTable th {
+  position: sticky;
+  top: 0;
+  background: var(--field);
+  z-index: 2;
+}
+.resultsTable th:first-child {
+  z-index: 3;
+}
+@media (max-width: 1030px) {
+  .workdesk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workdesk .stick {
+    position: static;
+  }
+  .reportStats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  body:has(.printarea) {
+    --panel: white;
+    --field: white;
+    --bg: white;
+    --text: black;
+    --sub: #424242;
+    --line: #ddd;
+    color: black;
+    color-scheme: light;
+  }
+  .shell:has(.printarea)
+    :is(aside, header, footer, .heading, .hideprint, .toast) {
+    display: none !important;
+  }
+  .shell:has(.printarea) :is(main, .container, .printarea, .resultsTable) {
+    display: block !important;
+    margin: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .printarea .box {
+    padding: 10px !important;
+    margin: 8px 0;
+    break-inside: avoid;
+  }
+  .printarea .box:has(table) {
+    break-inside: auto;
+  }
+  .printarea table {
+    width: 100%;
+    table-layout: auto;
+    min-width: 0;
+  }
+  .printarea tr {
+    break-inside: avoid;
+  }
+  .printarea .resultsTable :is(th, td) {
+    padding: 5px !important;
+    min-width: 0 !important;
+    font-size: 11px;
+    position: static;
+    white-space: normal;
+  }
+}
+.printarea .reportStats > div {
+  text-align: center;
+}
+@media print {
+  .printarea .reportStats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .printarea .reportStats > div {
+    padding: 5px;
+    border: 1px solid var(--line);
+  }
+  .printarea .cards {
+    display: flex;
+  }
+  .printarea .cards .box {
+    flex: 1;
+  }
+  .printarea .box:has(table) {
+    break-before: page;
+  }
+  .printarea .resultsTable td:first-child {
+    width: 23%;
+  }
+}

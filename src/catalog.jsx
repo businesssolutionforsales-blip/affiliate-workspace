@@ -115,6 +115,41 @@ export const suite = [
     "راجع أسباب تغيّر الربح وحوّل التوصيات إلى مهام",
     "Explain profit changes and act on insights",
   ],
+  [
+    "market",
+    "ابحث في دليل البرامج وراجع شروط العمولات",
+    "Search live programs and review payout terms",
+  ],
+  [
+    "launch",
+    "أنشئ نصوص أسبوع وروابطه ومهامه دفعة واحدة",
+    "Build a week of copy, links and tasks",
+  ],
+  [
+    "queue",
+    "جهّز جدول النشر وصدّر تذكيرات التقويم",
+    "Prepare posts and calendar reminders",
+  ],
+  [
+    "sync",
+    "طابق معاملات Awin بروابط المنشورات",
+    "Match Awin transactions to published links",
+  ],
+  [
+    "pages",
+    "شارك صفحة منتج أو مقارنة أو اختبار ترشيح",
+    "Share a product page, comparison or quiz",
+  ],
+  [
+    "slides",
+    "صمّم شرائح وصدّر الصور والمعاينة في ملف ZIP",
+    "Design slides and export PNGs and a contact sheet",
+  ],
+  [
+    "report",
+    "سجّل النتائج دفعة واحدة وقارن الفترات واطبع التقرير",
+    "Log daily results, compare periods and print reports",
+  ],
 ];
 export function Directory() {
   const { t, go, title, mode } = use(),
@@ -130,6 +165,8 @@ export function Directory() {
     t("الإنتاج", "Creative"),
     t("التنظيم", "Organize"),
     t("الربحية", "Growth"),
+    t("الأتمتة", "Automation"),
+    t("النشر والتقارير", "Publishing & reports"),
     t("المفضلة", "Favorites"),
   ];
   const active = suite
@@ -143,9 +180,9 @@ export function Directory() {
     .filter(
       ({ key, a, b, i }) =>
         (group < 0 ||
-          (group === 5
+          (group === 7
             ? stars.includes(key)
-            : [3, 6, 10, 15, 20].findIndex((x) => i < x) === group)) &&
+            : [3, 6, 10, 15, 20, 24, 27].findIndex((x) => i < x) === group)) &&
         [a, b, ...nav.find((r) => r[0] === key).slice(2)]
           .join(" ")
           .toLowerCase()
@@ -159,7 +196,10 @@ export function Directory() {
           <input
             value={q}
             onChange={(e) => search(e.target.value)}
-            placeholder={t("ابحث ضمن 20 أداة…", "Search 20 tools…")}
+            placeholder={t(
+              "ابحث ضمن " + suite.length + " أداة…",
+              "Search " + suite.length + " tools…",
+            )}
           />
         </div>
         {names.map((name, i) => (

@@ -1,5 +1,8 @@
 import {
   LayoutGrid,
+  PanelsTopLeft,
+  GalleryHorizontalEnd,
+  FileChartColumn,
   Compass,
   TrendingUp as ScaleIcon,
   BookMarked,
@@ -90,6 +93,9 @@ export const nav = [
   ["launch", WandSparkles, "تجهيز حملة", "Build campaign"],
   ["queue", CalendarDays, "قائمة النشر", "Publishing queue"],
   ["sync", Wallet, "مزامنة العمولات", "Commission sync"],
+  ["pages", PanelsTopLeft, "صانع صفحات البيع", "Page builder"],
+  ["slides", GalleryHorizontalEnd, "استوديو الكاروسيل", "Carousel studio"],
+  ["report", FileChartColumn, "تقرير المنشورات", "Post report"],
   ["settings", Settings2, "الإعدادات", "Settings"],
 ];
 export const labels = {

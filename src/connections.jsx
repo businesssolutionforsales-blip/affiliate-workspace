@@ -1,3 +1,4 @@
+import { pack } from "./landing";
 import React, { useState, useRef } from "react";
 import { use, Card, Zero, cash } from "./ui";
 import { track, day, stats } from "./model";
@@ -236,6 +237,15 @@ export function Queue() {
             </option>
           ))}
         </select>
+        <button onClick={() => go("pages", run.product)}>
+          {t("صفحة المنتج", "Build page")}
+        </button>
+        <button onClick={() => go("slides", run.product)}>
+          {t("كاروسيل", "Carousel")}
+        </button>
+        <button onClick={() => go("report", run.id)}>
+          {t("تقرير الحملة", "Campaign report")}
+        </button>
         <button onClick={() => go("launch", run.product)}>
           {t("حملة جديدة", "New campaign")}
         </button>
@@ -424,6 +434,11 @@ function Batch({ run }) {
           ))}
         </div>
       </Card>
+      <CampaignPages
+        posts={rows}
+        run={run}
+        key={JSON.stringify(rows.map((r) => [r.id, r.url, r.valid]))}
+      />
       <Card
         title={t("تجهيز النشر", "Prepare for publishing")}
         extra={
@@ -698,5 +713,125 @@ function Batch({ run }) {
         ))}
       </div>
     </>
+  );
+}
+
+function CampaignPages({ run, posts }) {
+  const ctx = use(),
+    { db, t, go, notify } = ctx;
+  const designs = db.assets
+    .filter((a) => a.builder === "pages" && a.project === run.project)
+    .flatMap((a) => {
+      try {
+        const v = JSON.parse(a.design);
+        if (v.kind === "product" && v.offers[0].id === run.product)
+          return [{ ...a, data: v }];
+      } catch {}
+      return [];
+    });
+  const [id, pick] = useState(""),
+    [out, show] = useState([]),
+    [busy, wait] = useState(false);
+  const template = designs.find((d) => d.id === id);
+  const valid = posts.filter((x) => x.valid && x.product === run.product);
+  async function generate() {
+    wait(true);
+    show([]);
+    try {
+      const links = await Promise.all(
+        valid.map(async (post) => {
+          const data = template.data;
+          const hash = await pack({
+            ...data,
+            offers: [{ ...data.offers[0], url: post.url }],
+          });
+          return {
+            name: post.name,
+            date: post.date,
+            sub: post.linkRow.sub || "",
+            url: location.origin + "/p.html#" + hash,
+          };
+        }),
+      );
+      show(links);
+    } catch {
+      notify(
+        t(
+          "راجع اكتمال بيانات صفحة المنتج والروابط.",
+          "Complete the product page and verify links.",
+        ),
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <Card
+      title={t("تخصيص صفحة لكل منشور", "Personalize a page for each post")}
+      extra={
+        <button onClick={() => go("pages", run.product)}>
+          {t("تصميم صفحة", "Design page")}
+        </button>
+      }
+    >
+      <p>
+        {t(
+          "احفظ تصميم «منتج واحد» لهذا المنتج. بنستخدم نسخة من التصميم ونغيّر رابط الزر حسب رابط كل منشور صالح، مع الاحتفاظ بمعرّف التتبع إن وجد. الروابط ثابتة. اختبرها بعد النشر لأن بعض المنصات تحذف الجزء بعد #.",
+          "Save a single-product design for this offer. Each page uses the matching post link and any tracking ID. Links are snapshots. Check that your platform preserves the fragment after #.",
+        )}
+      </p>
+      {!!designs.length && (
+        <div className="row wrap">
+          <select
+            aria-label={t("تصميم الصفحة", "Page design")}
+            value={id}
+            onChange={(e) => {
+              pick(e.target.value);
+              show([]);
+            }}
+            disabled={busy}
+          >
+            <option value="">{t("اختر التصميم", "Select design")}</option>
+            {designs.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+          <button
+            disabled={!template || busy || !valid.length}
+            onClick={generate}
+          >
+            {t("تجهيز الروابط", "Prepare links")} · {valid.length}
+          </button>
+          {!!out.length && (
+            <button onClick={() => csv("post-pages", out)}>
+              <Download size={15} />
+              CSV
+            </button>
+          )}
+        </div>
+      )}
+      {!!out.length && (
+        <>
+          <p>
+            {t("روابط مختلفة", "Distinct URLs")} ·{" "}
+            {new Set(out.map((x) => x.url)).size} / {out.length}
+          </p>
+          {out.map((o, i) => (
+            <div className="slot" key={i}>
+              <span className="grow">{o.name}</span>
+              <small>{o.sub || o.date}</small>
+              <a className="btn" href={o.url} target="_blank" rel="noreferrer">
+                {t("فتح", "Open")} ↗
+              </a>
+              <button onClick={() => copy(o.url, ctx)}>
+                {t("نسخ الرابط", "Copy link")}
+              </button>
+            </div>
+          ))}
+        </>
+      )}
+    </Card>
   );
 }

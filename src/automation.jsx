@@ -5,6 +5,9 @@ import {
   Radio,
   Workflow,
   CalendarClock,
+  PanelsTopLeft,
+  GalleryHorizontalEnd,
+  FileChartColumn,
   ArrowUpRight,
   Check,
   RefreshCw,
@@ -57,7 +60,9 @@ export function Shortcuts({ home = false }) {
             ["market", Radio],
             ["launch", Rocket],
             ["queue", CalendarClock],
-            ["sync", RefreshCw],
+            ["pages", PanelsTopLeft],
+            ["slides", GalleryHorizontalEnd],
+            ["report", FileChartColumn],
           ].map(([k, I]) => (
             <button
               key={k}

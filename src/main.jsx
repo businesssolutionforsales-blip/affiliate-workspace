@@ -1,5 +1,9 @@
 import { Shortcuts, Launch, Market } from "./automation";
 import { Sync, Queue } from "./connections";
+import { Pages } from "./pages";
+import { Slides } from "./slides";
+import { Report } from "./report";
+import "./desk.css";
 import { Directory, suite } from "./catalog";
 import { Finder, Analyzer, LinkChecks } from "./offers";
 import { Creative, Library, backup, recover } from "./creative";
@@ -515,6 +519,7 @@ function App() {
     9: t("الأداء والأرباح", "Performance"),
     13: t("أدوات النمو", "Growth tools"),
     19: t("أدوات متخصصة", "Specialized"),
+    30: t("النشر والتقارير", "Publishing & reports"),
     26: t("أتمتة الحملات", "Campaign automation"),
   };
   return (
@@ -540,7 +545,7 @@ function App() {
             >
               <LayoutGrid size={18} />
               <span>{title("directory")}</span>
-              <em>20</em>
+              <em>{suite.length}</em>
             </button>
             {nav
               .slice(0, -1)
@@ -612,7 +617,7 @@ function App() {
             <div className="grow" />
             <button className="toolsLink" onClick={() => go("directory")}>
               <LayoutGrid size={16} />
-              {t("كل الأدوات", "All tools")} · 20
+              {t("كل الأدوات", "All tools")} · {suite.length}
             </button>
             <button
               className="search"
@@ -691,7 +696,13 @@ function App() {
               {["home", "directory", "find", "records"].includes(page) && (
                 <Shortcuts home={page === "home"} />
               )}
-              {page === "market" ? (
+              {page === "pages" ? (
+                <Pages />
+              ) : page === "slides" ? (
+                <Slides />
+              ) : page === "report" ? (
+                <Report />
+              ) : page === "market" ? (
                 <Market />
               ) : page === "launch" ? (
                 <Launch />

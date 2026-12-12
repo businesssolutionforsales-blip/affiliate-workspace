@@ -833,6 +833,14 @@ export function Library({ swipe = false }) {
                 </button>
               }
             >
+              {["pages", "slides"].includes(r.builder) && (
+                <button
+                  className="primary"
+                  onClick={() => ctx.go(r.builder, r.id)}
+                >
+                  {t("فتح التصميم", "Open design")}
+                </button>
+              )}
               <Media item={r} />
               <small>
                 {[

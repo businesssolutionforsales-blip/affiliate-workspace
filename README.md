@@ -43,3 +43,12 @@ In /#queue, use the general export or the upcoming drafts export for Buffer. The
 In /#sync, enter a publisher ID and Awin token and fetch up to 31 UTC transaction days. Preview before applying. Awin matches unique clickref values across this workspace. Only USD transactions with supported statuses and nonnegative amounts are imported. Sale events count toward sales. Rerun the original time window to refresh statuses. Do not import the same transactions by CSV. The app does not run a background worker.
 
 API requests go through the app server to the chosen provider. Keys are held in form memory only, never in a project, log written by the app or backup. Run npm test for offline fixtures. End-to-end provider testing requires authorized test accounts.
+
+## Publishing and measurement
+
+The directory includes the original 20 tools, four campaign workflows, and three new editors and reports. These workflows require no network account.
+
+- /#pages creates a product page, a comparison of two or three offers or a three-question recommendation quiz (two votes decide the result). Review every field, link and disclosure before sharing. Saving stores the draft in Assets with backups. The public /p.html viewer decodes only the selected public fields from a compressed link fragment in a sandboxed frame. Links are readable, immutable copies. They cannot be revoked by deleting a draft. Never put private information in them. Platforms may shorten URLs or strip fragments. Test the final link or host the exported index.html. No visitor responses or page events are collected.
+- /#queue can apply a saved single-product design to every valid matching post, preserving each destination and optional tracking ID. Identical inputs produce identical links. The page variants are a separate export and do not replace the original campaign.
+- /#slides edits two to ten text slides. Choose a size, palette, handle and direction. Save a design or export one PNG or a ZIP containing individual PNGs and preview.png. Change the placeholder handle to your own.
+- /#report compares equal-length periods for posts in scope. Log incremental daily results once per post. The sheet updates its own entries. Other finance records are separate. Do not repeat sales or commissions already recorded by other methods. Only costs and commissions attributed to a post appear here. Export CSV or use the print dialog to save a PDF.
