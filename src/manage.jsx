@@ -52,19 +52,19 @@ export const schema = {
   projects: "name channel market goal status notes",
   accounts: "project name channel url notes",
   products:
-    "project name network url price fee cookie cvr demand competition audience problem benefit status notes",
-  tasks: "project name date priority notes",
+    "project name network url price fee cookie cvr demand competition audience problem benefit market traffic volume growth kit status notes",
+  tasks: "project name date priority minutes notes",
   content:
-    "project product account name channel stage date angle test url notes",
+    "project product account name channel stage date angle hook test url notes",
   records:
-    "project product content link name channel date views clicks sales amount cost hours status notes",
-  assets: "project product name kind url notes",
+    "project product content link name channel date views clicks sales amount cost hours status category notes",
+  assets: "project product name kind channel niche angle tags url notes",
   plans: "project product name channel audience budget date notes",
   links:
-    "project product content name url source medium campaign param sub notes",
+    "project product content name url source medium campaign param sub expiry notes",
 };
 const numbers =
-  "price fee cookie cvr demand competition goal amount views clicks sales cost hours budget".split(
+  "price fee cookie cvr demand competition minutes goal amount views clicks sales cost hours budget".split(
     " ",
   );
 export const refs = {
@@ -116,6 +116,9 @@ export function Editor({ type, row }) {
             demand: 3,
             competition: 3,
             param: "subid",
+            minutes: 30,
+            category: "misc",
+            kit: "unknown",
           }[k] ??
           (numbers.includes(k) ? 0 : ""),
       ]),
@@ -164,7 +167,32 @@ export function Editor({ type, row }) {
       return notify(
         t("راجع الاسم والرابط وحقل التتبع", "Check name, URL and Sub ID field"),
       );
+    if (
+      type === "links" &&
+      v.sub &&
+      db.links.some(
+        (r) => r.id !== row?.id && r.project === v.project && r.sub === v.sub,
+      )
+    )
+      return notify(
+        t(
+          "معرّف التتبع مستخدم في هذا المشروع",
+          "Sub ID already used in this project",
+        ),
+      );
     let clean = { ...v, name: v.name.trim() };
+    for (const k of ["growth", "volume"])
+      if (k in clean) {
+        if (clean[k] === "") clean[k] = undefined;
+        else if (
+          !Number.isFinite(+clean[k]) ||
+          (k === "volume" && +clean[k] < 0)
+        )
+          return notify(
+            t("راجع أرقام البحث والنمو", "Check volume and growth"),
+          );
+        else clean[k] = Number(clean[k]);
+      }
     for (let k of numbers) if (k in clean) clean[k] = Number(clean[k]);
     put(
       type,
@@ -186,7 +214,11 @@ export function Editor({ type, row }) {
               channel: channels,
               priority: ["normal", "high"],
               stage: stages,
-              kind: ["inspiration", "file", "prompt", "scriptAsset"],
+              kind: row?.fileKey
+                ? ["localFile"]
+                : ["inspiration", "file", "prompt", "scriptAsset", "report"],
+              kit: ["yes", "no", "unknown"],
+              category: ["ads", "subscription", "productionCost", "misc"],
               status: type === "records" ? statuses : ["active", "paused"],
             }[k],
             ref = refs[k];
@@ -240,7 +272,7 @@ export function Editor({ type, row }) {
                   type={
                     numbers.includes(k)
                       ? "number"
-                      : k === "date"
+                      : k === "date" || k === "expiry"
                         ? "date"
                         : k === "url"
                           ? "url"
@@ -332,6 +364,8 @@ export function Importer() {
   const sample = {
     name: "Launch",
     project: db.projects[0]?.name || "Project",
+    subid: "",
+    category: "misc",
     product: "",
     content: "",
     link: "",
@@ -360,13 +394,68 @@ export function Importer() {
       if (errors.length || !data.length || data.length > 5000) throw Error();
       const rows = [];
       const key = (r) =>
-        JSON.stringify(Object.keys(sample).map((k) => r[k] ?? ""));
+        JSON.stringify(
+          Object.keys(sample)
+            .filter((k) => k !== "subid")
+            .map((k) => (k === "category" ? r[k] || "misc" : (r[k] ?? ""))),
+        );
       const known = new Set(db.records.map(key));
       for (let [i, obj] of data.entries()) {
         const bad = () => {
           throw Error("#" + (i + 2));
         };
         const r = { id: uid() };
+        const refCode = (
+          obj.subid ||
+          obj.sub_id ||
+          obj.tid ||
+          obj.tracking_id ||
+          ""
+        ).trim();
+        if (refCode) {
+          const matches = db.links.filter(
+            (x) =>
+              x.sub === refCode &&
+              (!obj.project ||
+                db.projects.some(
+                  (p) =>
+                    p.id === x.project &&
+                    (obj.project === p.name || obj.project === p.id),
+                )),
+          );
+          if (matches.length !== 1) bad();
+          const hit = matches[0];
+          const creative = db.content.find((c) => c.id === hit.content);
+          obj.project = hit.project;
+          if (obj.link && ![hit.name, hit.id].includes(obj.link)) bad();
+          obj.link = hit.id;
+          if (hit.content) obj.content = hit.content;
+          if (hit.product || creative?.product)
+            obj.product = hit.product || creative.product;
+          obj.channel ||=
+            creative?.channel ||
+            channels.find(
+              (x) => x.toLowerCase() === hit.source?.toLowerCase(),
+            ) ||
+            "Other";
+          obj.name ||= hit.name;
+        }
+        obj.category ||= "misc";
+        if (
+          !["ads", "subscription", "productionCost", "misc"].includes(
+            obj.category,
+          )
+        )
+          bad();
+        for (const [key, aliases] of Object.entries({
+          amount: ["commission", "earnings"],
+          sales: ["orders", "conversions"],
+          views: ["impressions"],
+        })) {
+          if (!obj[key])
+            obj[key] =
+              aliases.map((k) => obj[k]).find((x) => x !== undefined) || "";
+        }
         for (let k of Object.keys(sample)) {
           let v = obj[k]?.trim() || "";
           if (refs[k] && v) {
@@ -424,6 +513,11 @@ export function Importer() {
         )}
         <br />
         {statuses.join(" / ")}
+        <br />
+        {t(
+          "عمود subid أو tid أو tracking_id يربط الصف تلقائيًا برابط فريد ومحتواه ومنتجه. يُرفض المعرّف غير المعروف أو المكرر.",
+          "A subid, tid or tracking_id column automatically assigns a unique link and its product and creative. Unmatched or ambiguous codes are rejected.",
+        )}
       </p>
       <button onClick={() => csv("template", [sample])}>
         <Download size={16} />
@@ -437,8 +531,8 @@ export function Importer() {
           <button
             className="primary"
             onClick={() => {
-              commit({ ...db, records: [...batch, ...db.records] });
-              close();
+              if (commit({ ...db, records: [...batch, ...db.records] }))
+                close();
             }}
           >
             {t("استيراد الصفوف الجديدة", "Import new rows")} ({batch.length})
@@ -590,6 +684,16 @@ export function Collection({ type }) {
             data={stats(data)}
             keys="revenue cost net paid pending rejected"
           />
+          <div className="row wrap">
+            {["ads", "subscription", "productionCost", "misc"].map((k) => (
+              <small key={k}>
+                {l(k)} ·{" "}
+                {cash(
+                  stats(data.filter((r) => (r.category || "misc") === k)).cost,
+                )}
+              </small>
+            ))}
+          </div>
           <p>
             {t(
               "الأرباح تشمل العمولات المؤكدة والمستلمة فقط. تتبع النقرات من تقاريرك اليدوية أو المستوردة.",
@@ -654,7 +758,7 @@ export function Collection({ type }) {
               (a, b) =>
                 a.done - b.done ||
                 a.date.localeCompare(b.date) ||
-                b.priority.localeCompare(a.priority),
+                a.priority.localeCompare(b.priority),
             )}
           />
         </Card>

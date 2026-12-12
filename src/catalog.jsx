@@ -1,0 +1,212 @@
+import React, { useState } from "react";
+import {
+  ArrowUpRight,
+  Search,
+  Star,
+  LayoutGrid,
+  Compass,
+  Files,
+  TrendingUp,
+  BookMarked,
+  AlarmClock,
+  ChartPie,
+  Lightbulb,
+  ClipboardCheck,
+} from "lucide-react";
+import { use, nav, Zero } from "./ui";
+export const suite = [
+  [
+    "analyze",
+    "استخرج وصف صفحة المنتج وحدد جمهوره واعتراضاته",
+    "Inspect a product page and build a buyer brief",
+  ],
+  [
+    "find",
+    "فلتر كتالوجات العروض وحدد الفرص المناسبة",
+    "Filter catalogs by market, growth and payout",
+  ],
+  [
+    "research",
+    "قارن بين عائد العروض المتوقع والمحقق",
+    "Compare forecast and actual EPC",
+  ],
+  [
+    "plans",
+    "حوّل هدف الشهر إلى 30 مهمة مرتبطة بمنتج",
+    "Turn a monthly goal into 30 daily tasks",
+  ],
+  [
+    "forecast",
+    "ابنِ المسار وحدد أين تفقد الزيارات",
+    "Model funnel drop-off with 10 templates",
+  ],
+  [
+    "target",
+    "احسب المشاهدات اللازمة لهدفك المالي",
+    "Work back from a profit goal",
+  ],
+  [
+    "studio",
+    "أنشئ دفعة محتوى وجدولها في التقويم",
+    "Produce and schedule creative batches",
+  ],
+  [
+    "angles",
+    "من اعتراض العميل إلى هوك ومشهد واختبار",
+    "Turn objections into hooks, shots and tests",
+  ],
+  [
+    "lab",
+    "اختبر نسختين وقارن معدلات التحويل",
+    "Compare two variations and quantify uncertainty",
+  ],
+  [
+    "swipe",
+    "صنّف المراجع وحوّل الفكرة إلى مسودة أصلية",
+    "Organize references and adapt a concept",
+  ],
+  [
+    "home",
+    "تابع الربح والمبيعات والمشاريع في مكان واحد",
+    "Track profit, commissions and projects",
+  ],
+  [
+    "content",
+    "حرّك الأفكار خلال تسع مراحل إنتاج",
+    "Move ideas through nine production stages",
+  ],
+  [
+    "links",
+    "أنشئ روابط UTM وافحص صلاحيتها",
+    "Build tracking URLs and check destinations",
+  ],
+  [
+    "daily",
+    "رتب المهام حسب الوقت والأولوية",
+    "Fit tasks into your available time",
+  ],
+  [
+    "assets",
+    "نظّم ملفاتك المحلية واربطها بالمنتجات",
+    "Save files and connect them to products",
+  ],
+  [
+    "records",
+    "سجل العمولات والمصروفات وحالات الدفع",
+    "Reconcile commissions and expenses",
+  ],
+  [
+    "doctor",
+    "اكتشف نقاط التسرب وجهّز خطة تصحيح أسبوعية",
+    "Diagnose losses and build a seven-day action plan",
+  ],
+  [
+    "scale",
+    "اختبر تكلفة النمو وحدود التعادل",
+    "Stress-test growth and break-even costs",
+  ],
+  [
+    "returns",
+    "اعرف أي منشور يستحق تكراره",
+    "Rank creatives by net profit and time",
+  ],
+  [
+    "advisor",
+    "راجع أسباب تغيّر الربح وحوّل التوصيات إلى مهام",
+    "Explain profit changes and act on insights",
+  ],
+];
+export function Directory() {
+  const { t, go, title, mode } = use(),
+    [q, search] = useState(""),
+    [group, choose] = useState(-1),
+    [stars, set] = useState(() =>
+      JSON.parse(localStorage.getItem("stars." + mode) || "[]"),
+    );
+  const names = [
+    t("الكل", "All"),
+    t("البحث", "Research"),
+    t("التخطيط", "Planning"),
+    t("الإنتاج", "Creative"),
+    t("التنظيم", "Organize"),
+    t("الربحية", "Growth"),
+    t("المفضلة", "Favorites"),
+  ];
+  const active = suite
+    .map(([key, a, b], i) => ({
+      key,
+      a,
+      b,
+      i,
+      Icon: nav.find(([k]) => key === k)[1],
+    }))
+    .filter(
+      ({ key, a, b, i }) =>
+        (group < 0 ||
+          (group === 5
+            ? stars.includes(key)
+            : [3, 6, 10, 15, 20].findIndex((x) => i < x) === group)) &&
+        [a, b, ...nav.find((r) => r[0] === key).slice(2)]
+          .join(" ")
+          .toLowerCase()
+          .includes(q.toLowerCase()),
+    );
+  return (
+    <>
+      <div className="row wrap">
+        <div className="toolsearch row grow">
+          <Search size={16} />
+          <input
+            value={q}
+            onChange={(e) => search(e.target.value)}
+            placeholder={t("ابحث ضمن 20 أداة…", "Search 20 tools…")}
+          />
+        </div>
+        {names.map((name, i) => (
+          <button
+            className={i === group + 1 ? "primary" : ""}
+            key={name}
+            onClick={() => choose(i - 1)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="toolgrid">
+        {active.map(({ key, Icon, a, b, i }) => (
+          <article key={key} className="toolbox">
+            <button
+              className="plain star"
+              aria-label={names.at(-1)}
+              onClick={() => {
+                const next = stars.includes(key)
+                  ? stars.filter((x) => x !== key)
+                  : stars.concat(key);
+                localStorage.setItem("stars." + mode, JSON.stringify(next));
+                set(next);
+              }}
+            >
+              <Star
+                size={17}
+                color={stars.includes(key) ? "#ffc75e" : "currentColor"}
+                fill={stars.includes(key) ? "#ffc75e" : "none"}
+              />
+            </button>
+            <button className="tile" onClick={() => go(key)} data-tool={key}>
+              <span className="row">
+                <i className="ico">
+                  <Icon size={22} />
+                </i>
+                <small>{String(i + 1).padStart(2, "0")}</small>
+              </span>
+              <strong>{title(key)}</strong>
+              <span>{t(a, b)}</span>
+              <ArrowUpRight size={16} />
+            </button>
+          </article>
+        ))}
+      </div>
+      {!active.length && <Zero />}
+    </>
+  );
+}

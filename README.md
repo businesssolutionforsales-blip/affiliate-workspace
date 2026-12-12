@@ -21,3 +21,13 @@ Switch from the sample workspace to your own. Create a project and product, then
 Personal and demo records have separate localStorage keys. Data is local to a browser profile and origin. Use Settings to download a JSON backup regularly, especially before changing domains. Restore into the same workspace type. Backups contain your business data and should stay private. Never store credentials in an offer, asset or backup.
 
 Production follows the linked main branch on Vercel. To recover code, revert the affected commit with git revert and push the revert to main, or promote an earlier successful production deployment on Vercel. Restoring code does not restore local business data.
+
+## Version 2
+
+Open /#directory to search, favorite and navigate the twenty tools. A selection of shortcuts includes /#analyze, /#find, /#studio, /#angles, /#lab, /#scale and /#returns.
+
+Product analysis fetches public HTTPS metadata only on demand. Some vendors block automated requests or render their pages in the browser. Paste a verified description in that case. The opportunity finder imports catalogs. It does not crawl marketplaces or estimate unknown traffic volumes. Results and creative briefs depend on supplied data and are not endorsements or guarantees.
+
+Use a unique Sub ID for every tracked creative when your network permits it. A compatible USD report with subid, date, commission, orders and status can be matched to saved links. Shared IDs must be disambiguated by project. No visitor tracking server is used.
+
+File attachments are stored locally in IndexedDB, with a 30 MB batch limit. Settings backups include attachments. Keep exports private. A/B intervals use the Newcombe method for independent proportions and require a properly randomized test. Do not use them for repeated or overlapping exposures.

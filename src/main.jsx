@@ -1,3 +1,9 @@
+import { Directory, suite } from "./catalog";
+import { Finder, Analyzer, LinkChecks } from "./offers";
+import { Creative, Library, backup, recover } from "./creative";
+import { Scale, Returns, Experiment, Insight, Planner } from "./performance";
+import { LayoutGrid } from "lucide-react";
+
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -26,6 +32,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/cairo";
 import "./style.css";
+import "./upgrade.css";
 import { C, use, labels, nav, Dashboard, Card, Zero, TaskList } from "./ui";
 import { empty, day, demo, validate, tables } from "./model";
 import { Collection, Calendar, Editor, Importer, download } from "./manage";
@@ -38,6 +45,8 @@ import {
   Studio,
 } from "./tools";
 const ls = localStorage;
+const fromHash = () =>
+  nav.find((x) => x[0] === location.hash.slice(1))?.[0] || "home";
 function read(mode) {
   let raw = ls.getItem("affios.v1." + mode);
   if (raw) {
@@ -75,8 +84,10 @@ function Settings() {
             "Replace this workspace with the selected backup?",
           ),
         )
-      )
+      ) {
+        await recover(data);
         commit(data.db);
+      }
     } catch {
       notify(
         t(
@@ -120,9 +131,13 @@ function Settings() {
         <div className="stack">
           <button
             onClick={() =>
-              download(
-                "affios-" + mode + "-" + day() + ".json",
-                JSON.stringify({ db, mode, version: 1 }),
+              backup(db, mode).catch(() =>
+                notify(
+                  t(
+                    "تعذر تضمين المرفقات في النسخة",
+                    "Failed to back up attachments",
+                  ),
+                ),
               )
             }
           >
@@ -195,7 +210,12 @@ function Dialog({ m }) {
             {nav
               .filter(([k]) => tables.includes(k))
               .map(([k, Icon]) => (
-                <button key={k} onClick={() => edit(k)}>
+                <button
+                  key={k}
+                  onClick={() =>
+                    edit(k, k === "assets" ? { kind: "file" } : undefined)
+                  }
+                >
                   <Icon size={18} />
                   {title(k)}
                 </button>
@@ -244,7 +264,8 @@ function App() {
     [db, setDB] = useState(() => read(mode)),
     [previousDb, history] = useState(null),
     [pid, setPid] = useState(""),
-    [page, open] = useState("home"),
+    [page, open] = useState(fromHash),
+    [focus, focusing] = useState(""),
     [days, range] = useState(30),
     [m, modal] = useState(null),
     [compact, collapse] = useState(false),
@@ -260,7 +281,9 @@ function App() {
       timer.current = setTimeout(() => message(""), 4200);
     };
   const close = () => modal(null),
-    go = (k) => {
+    go = (k, id = "") => {
+      focusing(typeof id === "string" ? id : "");
+      if (k !== page) window.history.pushState(null, "", "#" + k);
       open(k);
       show(false);
       close();
@@ -274,6 +297,17 @@ function App() {
       : "dark";
     document.title = title(page) + " · AffiOS";
   }, [ar, light, page]);
+  useEffect(() => {
+    const onHistory = () => {
+      open(fromHash());
+      focusing("");
+      show(false);
+      close();
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("popstate", onHistory);
+    return () => window.removeEventListener("popstate", onHistory);
+  }, []);
   useEffect(() => {
     let keys = (e) => {
       if (e.key === "Escape") {
@@ -399,6 +433,7 @@ function App() {
     t,
     l,
     title,
+    focus,
     light,
     theme,
     mode,
@@ -432,10 +467,21 @@ function App() {
     "links",
     "lab",
     "doctor",
+    "returns",
+    "scale",
+    "analyze",
     "advisor",
   ].includes(page);
   let dest =
     {
+      swipe: "assets",
+      daily: "tasks",
+      studio: "products",
+      angles: "products",
+      find: "products",
+      analyze: "products",
+      returns: "records",
+      scale: "plans",
       calendar: "content",
       lab: "content",
       analytics: "records",
@@ -447,6 +493,7 @@ function App() {
     4: t("إدارة العمل", "Workflow"),
     9: t("الأداء والأرباح", "Performance"),
     13: t("أدوات النمو", "Growth tools"),
+    19: t("أدوات متخصصة", "Specialized"),
   };
   return (
     <C.Provider value={ctx}>
@@ -464,20 +511,32 @@ function App() {
             </strong>
           </div>
           <nav>
-            {nav.slice(0, -1).map(([k, I], i) => (
-              <React.Fragment key={k}>
-                {sections[i] && <h5>{sections[i]}</h5>}
-                <button
-                  title={title(k)}
-                  className={k === page ? "chosen" : ""}
-                  onClick={() => go(k)}
-                >
-                  <I size={18} />
-                  <span>{title(k)}</span>
-                  {k === "tasks" && !!due && <em>{due}</em>}
-                </button>
-              </React.Fragment>
-            ))}
+            <button
+              title={title("directory")}
+              className={"alltools " + (page === "directory" ? "chosen" : "")}
+              onClick={() => go("directory")}
+            >
+              <LayoutGrid size={18} />
+              <span>{title("directory")}</span>
+              <em>20</em>
+            </button>
+            {nav
+              .slice(0, -1)
+              .filter(([k]) => k !== "directory")
+              .map(([k, I], i) => (
+                <React.Fragment key={k}>
+                  {sections[i] && <h5>{sections[i]}</h5>}
+                  <button
+                    title={title(k)}
+                    className={k === page ? "chosen" : ""}
+                    onClick={() => go(k)}
+                  >
+                    <I size={18} />
+                    <span>{title(k)}</span>
+                    {k === "tasks" && !!due && <em>{due}</em>}
+                  </button>
+                </React.Fragment>
+              ))}
           </nav>
           <div className="bottom">
             <button onClick={() => go("settings")}>
@@ -529,6 +588,10 @@ function App() {
               </select>
             </div>
             <div className="grow" />
+            <button className="toolsLink" onClick={() => go("directory")}>
+              <LayoutGrid size={16} />
+              {t("كل الأدوات", "All tools")} · 20
+            </button>
             <button
               className="search"
               onClick={() => modal({ kind: "search" })}
@@ -584,7 +647,14 @@ function App() {
                   className="primary"
                   onClick={() =>
                     tables.includes(dest)
-                      ? edit(dest)
+                      ? edit(
+                          dest,
+                          page === "swipe"
+                            ? { kind: "inspiration" }
+                            : page === "assets"
+                              ? { kind: "file" }
+                              : undefined,
+                        )
                       : modal({ kind: "quick" })
                   }
                 >
@@ -596,7 +666,28 @@ function App() {
               </div>
             </div>
             <div className="stack" key={page + mode + pid}>
-              {page === "home" ? (
+              {page === "directory" ? (
+                <Directory />
+              ) : page === "analyze" ? (
+                <Analyzer />
+              ) : page === "find" ? (
+                <Finder />
+              ) : page === "angles" || page === "studio" ? (
+                <Creative angles={page === "angles"} />
+              ) : page === "assets" || page === "swipe" ? (
+                <Library swipe={page === "swipe"} />
+              ) : page === "daily" ? (
+                <Planner />
+              ) : page === "scale" ? (
+                <Scale />
+              ) : page === "returns" ? (
+                <Returns />
+              ) : page === "links" ? (
+                <>
+                  <LinkChecks />
+                  <Collection type="links" />
+                </>
+              ) : page === "home" ? (
                 db.projects.length ? (
                   <Dashboard />
                 ) : (
@@ -620,18 +711,27 @@ function App() {
                 <Settings />
               ) : page === "calendar" ? (
                 <Calendar />
-              ) : page === "plans" || page === "studio" ? (
-                <Studio plan={page === "plans"} />
+              ) : page === "plans" ? (
+                <Studio plan />
               ) : page === "target" || page === "forecast" ? (
                 <Simulator target={page === "target"} />
               ) : page === "analytics" || page === "lab" ? (
-                <Breakdown lab={page === "lab"} />
+                <>
+                  {page === "lab" && <Experiment />}
+                  <Breakdown lab={page === "lab"} />
+                </>
               ) : page === "research" ? (
                 <Research />
               ) : page === "doctor" ? (
-                <Doctor />
+                <>
+                  <Insight doctor />
+                  <Doctor />
+                </>
               ) : page === "advisor" ? (
-                <Advisor />
+                <>
+                  <Insight />
+                  <Advisor />
+                </>
               ) : (
                 <Collection type={page} />
               )}

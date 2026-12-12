@@ -1,3 +1,4 @@
+import { score as readiness } from "./engine";
 import { Journey, conversion } from "./funnels";
 import React, { useState } from "react";
 import {
@@ -386,12 +387,7 @@ export function Research() {
         ...p,
         epc,
         real,
-        score: Math.round(
-          p.demand * 7 +
-            (6 - p.competition) * 5 +
-            Math.min(25, 25 * epc) +
-            Math.min(15, p.cookie / 2),
-        ),
+        score: readiness(p).total,
       };
     })
     .filter(
@@ -436,8 +432,8 @@ export function Research() {
         </div>
         <p>
           {t(
-            "تقييم تقديري من بياناتك. الطلب 35 نقطة، انخفاض المنافسة 25، العائد المتوقع للنقرة حتى 25 عند دولار واحد، وفترة الكوكيز حتى 15 عند 30 يومًا. اختر حتى 5 للمقارنة.",
-            "Based on your inputs. Demand 35, low competition 25, projected EPC up to 25 at $1, and cookie duration up to 15 at 30 days. Select up to five.",
+            "تقييم تقديري من بياناتك. الطلب 25 نقطة، سهولة المنافسة 20، العائد المتوقع للنقرة 25، الكوكيز 10 واكتمال البيانات 20. اختر حتى 5 للمقارنة.",
+            "Based on your inputs. Demand 25, competition fit 20, estimated EPC 25, cookies 10, completeness 20. Select up to five.",
           )}
         </p>
         <div className="scroll">
@@ -635,7 +631,7 @@ export function Studio({ plan = false }) {
   const ctx = use(),
     { t, filter, db, commit, notify, edit, go, ar } = ctx;
   let offers = filter("products");
-  const [id, pick] = useState(offers[0]?.id || ""),
+  const [id, pick] = useState(ctx.focus || offers[0]?.id || ""),
     p = offers.find((x) => x.id === id),
     project = db.projects.find((x) => x.id === p?.project);
   const [channel, set] = useState(project?.channel || channels[0]),
@@ -645,7 +641,12 @@ export function Studio({ plan = false }) {
     [budget, cost] = useState(0),
     [format, form] = useState("Reel"),
     [show, view] = useState(false),
-    [count, size] = useState(7);
+    [count, size] = useState(7),
+    [face, faceSet] = useState(false),
+    [skill, skillSet] = useState(0),
+    [market, setMarket] = useState(project?.market || "US"),
+    [goal, setGoal] = useState(project?.goal || 1000);
+  if (!p && plan && filter("plans").length) return <Collection type="plans" />;
   if (!p)
     return (
       <Zero
@@ -831,6 +832,41 @@ export function Studio({ plan = false }) {
       "Month review",
     ],
   );
+  const salesGoal = p.fee ? Math.ceil((+goal + +budget) / p.fee) : null;
+  const brief = [
+    market,
+    channel,
+    face ? tr("ظهور أمام الكاميرا", "On camera") : tr("بدون ظهور", "Faceless"),
+    skill ? tr("متقدم", "Experienced") : tr("مبتدئ", "Beginner"),
+    tr("هدف الربح", "Profit target") + " $" + goal,
+    tr("المبيعات المطلوبة", "Required sales") + " " + num(salesGoal),
+  ].join(" · ");
+  const funnel = ["Instagram", "TikTok", "Facebook"].includes(channel)
+    ? tr("فيديو قصير ثم صفحة وسيطة ثم المنتج", "Short video → bridge → offer")
+    : channel === "Email"
+      ? tr("رسالة تعليمية ثم مراجعة ثم المنتج", "Email → review → offer")
+      : tr("مقارنة ثم صفحة المنتج", "Comparison → offer");
+  const cadence = Math.max(1, Math.floor((+hours * 7) / (skill ? 2 : 4)));
+  const guidance = [
+    brief,
+    funnel,
+    tr(
+      "قطع أسبوعيًا بافتراض وقت إنتاج ثابت",
+      "Weekly pieces at a fixed production time",
+    ) +
+      " " +
+      cadence,
+    face
+      ? tr("اعرض التجربة بنفسك أمام الكاميرا.", "Demonstrate on camera.")
+      : tr(
+          "سجّل الشاشة أو صوّر المنتج مع تعليق صوتي.",
+          "Use a screen recording or demo with voiceover.",
+        ),
+    tr(
+      "راجع أسبوعيًا تكلفة البيعة وعائد النقرة وصافي الربح.",
+      "Review CPA, EPC and profit weekly.",
+    ),
+  ].join("\n");
   const cards = Array.from({ length: plan ? 30 : count }, (_, i) => {
     let j = i % 7,
       w = Math.floor(i / 7),
@@ -858,7 +894,7 @@ export function Studio({ plan = false }) {
           num(budget / 30) +
           tr(" حد يومي", " daily cap")
         : format,
-      plan ? name : formatTips[format],
+      plan ? guidance + "\n" + name : formatTips[format],
       plan
         ? budget > 0
           ? tr(
@@ -907,6 +943,7 @@ export function Studio({ plan = false }) {
                 project: p.project,
                 id: uid(),
                 priority: "normal",
+                minutes: Math.max(5, Math.round(hours * 60)),
                 done: false,
               }
             : { ...r, id: uid() },
@@ -932,7 +969,10 @@ export function Studio({ plan = false }) {
           date: start,
           budget,
           product: p.id,
-          notes: cards.map((x) => x.date + " " + x.name).join("\n"),
+          notes:
+            guidance +
+            "\n" +
+            cards.map((x) => x.date + " " + x.name).join("\n"),
         },
         ...db.plans,
       ];
@@ -1033,6 +1073,42 @@ export function Studio({ plan = false }) {
             </>
           )}
         </div>
+        {plan && (
+          <>
+            <div className="fields">
+              <label>
+                {t("السوق", "Market")}
+                <input
+                  value={market}
+                  onChange={(e) => setMarket(e.target.value)}
+                />
+              </label>
+              <label>
+                {t("هدف الربح بالدولار", "Profit goal ($)")}
+                <input
+                  type="number"
+                  min="0"
+                  value={goal}
+                  onChange={(e) => setGoal(Math.max(0, +e.target.value))}
+                />
+              </label>
+              <select
+                value={+face}
+                onChange={(e) => faceSet(Boolean(+e.target.value))}
+              >
+                <option value="0">{t("بدون ظهور", "Faceless")}</option>
+                <option value="1">
+                  {t("ظهور أمام الكاميرا", "On camera")}
+                </option>
+              </select>
+              <select value={skill} onChange={(e) => skillSet(+e.target.value)}>
+                <option value="0">{t("مبتدئ", "Beginner")}</option>
+                <option value="1">{t("متقدم", "Experienced")}</option>
+              </select>
+            </div>
+            <p className="pre">{guidance}</p>
+          </>
+        )}
         <p>
           {t(
             "القوالب تعتمد على بيانات المنتج. عدّل الجمهور والمشكلة والميزة لتخصيص النتائج.",
@@ -1047,7 +1123,7 @@ export function Studio({ plan = false }) {
           <button onClick={() => edit("products", p)}>
             {t("تخصيص المنتج", "Edit product")}
           </button>
-          <button onClick={() => go("advisor")}>
+          <button onClick={() => go("advisor", p.id)}>
             {t("كتابة مخصصة بالذكاء الاصطناعي", "Custom AI writing")}
           </button>
         </div>
@@ -1098,12 +1174,27 @@ export function Advisor() {
     ),
     [answer, reply] = useState(""),
     [loading, busy] = useState(false),
-    [product, pick] = useState("");
+    [product, pick] = useState(ctx.focus || "");
   let p = filter("products").find((r) => r.id === product);
   const summary = {
-    current: stats(rows),
-    previous: stats(previous),
-    channels: group(rows, "channel"),
+    current: stats(rows.filter((r) => !product || r.product === product)),
+    previous: stats(previous.filter((r) => !product || r.product === product)),
+    channels: group(
+      rows.filter((r) => !product || r.product === product),
+      "channel",
+    ),
+    creatives: group(
+      rows.filter((r) => !product || r.product === product),
+      "content",
+    )
+      .filter((x) => x.id)
+      .slice(0, 10)
+      .map((x) => ({
+        name: ctx.db.content.find((c) => c.id === x.id)?.name,
+        net: x.net,
+        clicks: x.clicks,
+        epc: x.epc,
+      })),
     offer: p
       ? {
           name: p.name,
@@ -1112,6 +1203,7 @@ export function Advisor() {
           benefit: p.benefit,
           price: p.price,
           fee: p.fee,
+          description: p.notes?.slice(0, 1200),
         }
       : null,
   };
@@ -1212,6 +1304,30 @@ export function Advisor() {
       {answer && (
         <Card title={t("المقترحات", "Response")}>
           <div className="pre">{answer}</div>
+          <button
+            onClick={() =>
+              edit("content", {
+                name: question.slice(0, 120),
+                project: p?.project,
+                product,
+                notes: answer,
+                stage: "script",
+              })
+            }
+          >
+            {t("تحويل لسكريبت", "Create script")}
+          </button>
+          <button
+            onClick={() =>
+              edit("tasks", {
+                name: question.slice(0, 120),
+                project: p?.project,
+                notes: answer,
+              })
+            }
+          >
+            {t("تحويل لمهمة", "Create task")}
+          </button>
           <div className="row">
             <button onClick={() => copy(answer, ctx)}>
               {t("نسخ", "Copy")}
