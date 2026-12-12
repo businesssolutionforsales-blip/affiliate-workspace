@@ -98,7 +98,8 @@ export function Editor({ type, row }) {
   const ctx = use(),
     { db, pid, l, t, put, remove, notify } = ctx,
     fields = schema[type].split(" "),
-    p = db.projects.find((x) => x.id === pid) || db.projects[0];
+    p =
+      db.projects.find((x) => x.id === (row?.project || pid)) || db.projects[0];
   const [v, set] = useState(() =>
     Object.fromEntries(
       fields.map((k) => [
@@ -142,6 +143,10 @@ export function Editor({ type, row }) {
       for (let f of ["product", "content", "channel"])
         if (f in next && r[f]) next[f] = r[f];
       if (type === "records" && k !== "project" && !row?.id) next.name = r.name;
+    }
+    if (k === "link" && r?.content) {
+      const creative = db.content.find((c) => c.id === r.content);
+      if (creative) next.channel = creative.channel;
     }
     if (k === "sales") {
       let product = db.products.find((p) => p.id === v.product);

@@ -558,7 +558,8 @@ function App() {
                 <h1>{title(page)}</h1>
                 {mode === "demo" && (
                   <button className="demo" onClick={switchMode}>
-                    {t("نسخة تجريبية", "Demo")} <ArrowUpRight size={13} />
+                    {t("تجربة · ابدأ ببياناتك", "Demo · Start fresh")}{" "}
+                    <ArrowUpRight size={13} />
                   </button>
                 )}
               </div>

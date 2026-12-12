@@ -1,3 +1,4 @@
+import { Journey, conversion } from "./funnels";
 import React, { useState } from "react";
 import {
   ArrowRight,
@@ -58,28 +59,36 @@ export function Simulator({ target }) {
       bridge: 75,
     }),
     [factor, scale] = useState(100);
+  const [stages, setStages] = useState([
+    { id: "bridge", name: t("نقرات زر العرض", "Offer CTA"), rate: 75 },
+  ]);
+  const [selectedProduct, selectProduct] = useState(null);
   const keys = target
       ? "goal fixed fee days ctr cvr"
-      : "views ctr bridge cvr fee cpc fixed",
+      : "views ctr cvr fee cpc fixed",
     out = target
       ? "sales clicks views daily"
       : "visits clicks sales revenue cost net roi limit";
   const calc = (f) =>
       target
         ? reverse({ ...v, cvr: Math.min(100, v.cvr * f) })
-        : forecast({ ...v, views: v.views * f }),
+        : forecast({ ...v, bridge: conversion(stages), views: v.views * f }),
     data = calc(factor / 100);
   const steps = target
     ? ["daily", "sales", "clicks", "views"]
     : ["views", "visits", "clicks", "sales"];
   return (
     <>
+      {!target && (
+        <Journey stages={stages} setStages={setStages} visits={data.visits} />
+      )}
       <div className="two equal">
         <Card title={t("افتراضات الخطة", "Assumptions")}>
           <select
             defaultValue=""
             onChange={(e) => {
               const p = filter("products").find((p) => p.id === e.target.value);
+              selectProduct(p);
               if (p) set({ ...v, fee: p.fee, cvr: p.cvr });
             }}
           >
@@ -100,8 +109,8 @@ export function Simulator({ target }) {
                   "Enter desired profit after costs.",
                 )
               : t(
-                  "للتوجيه المباشر اجعل الانتقال للعرض 100%. التكلفة لكل زيارة قبل صفحة الوسيط.",
-                  "Set bridge CTR to 100% for direct links. CPC is per initial visit.",
+                  "للتوجيه المباشر اختر قالب Direct. التكلفة لكل زيارة قبل صفحة الوسيط.",
+                  "Use Direct to skip intermediate steps. CPC is per initial visit.",
                 )}
           </p>
         </Card>
@@ -149,8 +158,15 @@ export function Simulator({ target }) {
               <button
                 onClick={() =>
                   edit("plans", {
+                    product: selectedProduct?.id,
+                    project: selectedProduct?.project,
                     name: t("خطة نمو", "Growth plan") + " · " + day(),
                     notes:
+                      (target
+                        ? ""
+                        : stages
+                            .map((x) => x.name + " · " + x.rate + "%")
+                            .join("\n") + "\n") +
                       keys
                         .split(" ")
                         .map((k) => l(k) + " " + v[k])
@@ -718,6 +734,87 @@ export function Studio({ plan = false }) {
       "Compare net results and design the next test",
     ],
   );
+  schedule.push(
+    ...tr(
+      [
+        "حدد اعتراضين متكررين على العرض",
+        "اختر زاوية مقارنة مع بديل مباشر",
+        "صوّر مقدمة تعرض المشكلة خلال أول 3 ثوانٍ",
+        "جهز مقدمة ثانية تبدأ بعرض عملي",
+        "انشر النسختين بتوقيت متقارب وروابط مختلفة",
+        "راجع النقرات لكل ألف مشاهدة",
+        "اختر النسخة المرشحة لإعادة الاختبار بناءً على العائد للنقرة",
+        "حدّد أكبر نقطة فقد في الفانيل",
+        "راجع سرعة تحميل صفحة الوسيط على الموبايل",
+        "طابق العنوان مع وعد الفيديو",
+        "جرّب دعوة أقصر للنقر",
+        "اختبر ترتيب زر الانتقال للمنتج",
+        "افحص حالات الرفض والعمولات المعلقة",
+        "قارن صافي الربح بالفترة السابقة",
+        "استخرج عناصر أفضل محتوى من تقرير الربحية",
+        "حوّل النسخة الأفضل إلى مقارنة مصورة",
+        "صمّم منشورًا يجيب عن سؤال متكرر",
+        "جهز مقتطفًا قصيرًا بمنظور مختلف",
+        "انشر على قناة ثانية برابط مستقل",
+        "قارن العائد لكل ساعة إنتاج",
+        "راجع الاستمرارية قبل زيادة الميزانية",
+        "صدّر التقرير الشهري ونسخة البيانات",
+        "حدد هدف الشهر القادم وخطة أول أسبوع",
+      ],
+      [
+        "Identify two recurring objections",
+        "Choose a direct comparison angle",
+        "Record a problem-first three-second hook",
+        "Create a demo-first alternative",
+        "Publish near the same time with unique tracking links",
+        "Review clicks per thousand views",
+        "Choose a candidate to retest on EPC",
+        "Locate the largest funnel loss",
+        "Check mobile landing page load time",
+        "Align the headline with the promise",
+        "Try a shorter call to action",
+        "Test product button placement",
+        "Audit rejected and pending orders",
+        "Compare profit with the previous period",
+        "Identify common traits of profitable creatives",
+        "Adapt the winner to a visual comparison",
+        "Answer a frequent buyer question",
+        "Prepare a short clip from another angle",
+        "Test another channel with a dedicated link",
+        "Compare profit per production hour",
+        "Review consistency before raising spend",
+        "Export the monthly report and workspace backup",
+        "Set a monthly goal and map next week",
+      ],
+    ),
+  );
+  const formatTips = tr(
+    {
+      Reel: "0–3 ثوانٍ للهوك، 3–15 للتجربة، ثم لقطة النتيجة والدعوة للنقر.",
+      Pin: "غلاف رأسي بنسبة 2 إلى 3، عبارة بحث واحدة في العنوان ووصف يشرح الفائدة.",
+      UGC: "ابدأ بلقطة استخدام حقيقية، وصوّر تفصيلة مقربة من غير ادعاء تجربة لم تحصل.",
+      Short: "ابدأ بالنتيجة المصوّرة ثم ارجع للخطوات واختتم بسؤال.",
+      Email:
+        "ضع الفكرة في سطر الموضوع، واكتب موقفًا واحدًا وفقرة دليل ورابطًا واحدًا.",
+      Blog: "استخدم عنوان بحث ومقدمة قصيرة وجدول مقارنة وإجابات للأسئلة المتكررة.",
+      Carousel:
+        "غلاف بسؤال، ثم المشكلة والخطوات والدليل والخلاصة في شرائح منفصلة.",
+      Review: "اعرض ظروف الاختبار والمميزات والقيود ولمن يصلح المنتج.",
+    },
+    {
+      Reel: "0–3s hook, 3–15s demo, then a result shot and CTA.",
+      Pin: "Use a 2:3 vertical visual, one search phrase and a benefit-led description.",
+      UGC: "Open with real use and a close-up. Never claim an experience you have not had.",
+      Short:
+        "Lead with the visual result, rewind to the process and close with a question.",
+      Email:
+        "Use the hook as subject, one situation, one proof paragraph and one link.",
+      Blog: "Write a search title, short intro, comparison table and FAQ.",
+      Carousel:
+        "One question on the cover, then problem, steps, proof and conclusion.",
+      Review: "Cover test conditions, strengths, limitations and buyer fit.",
+    },
+  );
   const weeks = tr(
     [
       "فهم الجمهور",
@@ -740,7 +837,7 @@ export function Studio({ plan = false }) {
       angle = angles[j],
       theme = weeks[w],
       name = plan
-        ? theme + " · " + schedule[j]
+        ? theme + " · " + schedule[i]
         : [
             ideas[j],
             who + " — " + ideas[j],
@@ -761,7 +858,18 @@ export function Studio({ plan = false }) {
           num(budget / 30) +
           tr(" حد يومي", " daily cap")
         : format,
-      scenes[j],
+      plan ? name : formatTips[format],
+      plan
+        ? budget > 0
+          ? tr(
+              "قبل الإنفاق تأكد من سماح البرنامج بمصدر الزيارات.",
+              "Check paid traffic permissions before spending.",
+            )
+          : tr(
+              "اعتمد على التوزيع العضوي دون إنفاق إعلاني.",
+              "Use organic distribution without ad spend.",
+            )
+        : scenes[j],
       tr(
         "راجع التفاصيل من الرابط. قد أحصل على عمولة من مشترياتك.",
         "Check the details via my link. I may earn a commission on purchases.",
