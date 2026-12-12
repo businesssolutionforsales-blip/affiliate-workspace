@@ -68,6 +68,20 @@ export const pages = [
   ["scale", TrendingUp, "محاكاة التوسع", "Scaling simulator"],
   ["returns", ChartPie, "ربحية المحتوى", "Content ROI"],
 ];
+import {
+  BrainCircuit,
+  Rocket,
+  Workflow,
+  Split as Attribution,
+  Bot,
+} from "lucide-react";
+export const proPages = [
+  ["intel", BrainCircuit, "ذكاء المنتج", "Product intelligence"],
+  ["pilot", Rocket, "مخطط الحملات", "Campaign autopilot"],
+  ["canvas", Workflow, "الفانيل المرئي", "Visual funnel"],
+  ["revenue", Attribution, "مصادر العمولات", "Revenue attribution"],
+  ["manager", Bot, "مدير الأفلييت", "Affiliate manager"],
+];
 export const nav = [
   ["home", LayoutDashboard, "نظرة عامة", "Overview"],
   ["projects", Layers3, "المشاريع", "Projects"],
@@ -96,6 +110,7 @@ export const nav = [
   ["pages", PanelsTopLeft, "صانع صفحات البيع", "Page builder"],
   ["slides", GalleryHorizontalEnd, "استوديو الكاروسيل", "Carousel studio"],
   ["report", FileChartColumn, "تقرير المنشورات", "Post report"],
+  ...proPages,
   ["settings", Settings2, "الإعدادات", "Settings"],
 ];
 export const labels = {

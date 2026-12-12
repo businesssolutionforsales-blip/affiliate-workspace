@@ -1,0 +1,309 @@
+.probar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+.probar button {
+  position: relative;
+  display: flex;
+  flex-flow: column;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 16px;
+  height: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  white-space: normal;
+  text-align: start;
+  font-size: 14px;
+  font-weight: 750;
+}
+.probar svg,
+.proai summary,
+.minus {
+  color: var(--accent);
+}
+.probar small {
+  position: absolute;
+  inset-inline-end: 15px;
+  top: 14px;
+  font: 600 12px Inter;
+  color: var(--sub);
+}
+.probar button:hover,
+.probar button[aria-current="true"] {
+  border-color: var(--accent);
+  background: linear-gradient(125deg, var(--active), var(--panel));
+}
+.prosplit {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.86fr) minmax(0, 1.14fr);
+  align-items: start;
+  gap: var(--g);
+}
+.pro .box {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  font-size: 14px;
+}
+.pro .box > .spread:first-child {
+  margin: 0 0 3px;
+}
+.pro fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  gap: 13px;
+}
+.pro .row > select,
+.pro .spread > label {
+  width: auto;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+.pro .grow,
+.pro label,
+.pro .row > *,
+.pro .pronumbers > * {
+  min-width: 0;
+}
+.pro select,
+.pro textarea,
+.pro input:not([type="checkbox"]) {
+  width: 100%;
+  max-width: 100%;
+  font-size: 14px;
+}
+.pro input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  cursor: pointer;
+}
+.pro textarea {
+  min-height: 96px;
+}
+.pro .prohero {
+  background:
+    radial-gradient(
+      ellipse 65% 96% at 98% 0%,
+      color-mix(in srgb, var(--red) 13%, transparent),
+      transparent
+    ),
+    var(--panel);
+}
+.proring {
+  width: 132px;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  padding: 9px;
+  background: conic-gradient(var(--accent) var(--pct), var(--line) 0);
+  flex: none;
+  margin: 6px auto;
+}
+.proring strong {
+  background: var(--panel);
+  display: grid;
+  place-content: center;
+  height: 100%;
+  border-radius: 50%;
+  font: 750 27px Inter;
+  text-align: center;
+}
+.proring small {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.prometer {
+  font-size: 13px;
+  margin-block: 5px;
+}
+.pro progress {
+  width: 100%;
+  display: block;
+  appearance: none;
+  accent-color: var(--accent);
+  height: 5px;
+  margin: 6px 0;
+  border: none;
+}
+.pro progress::-webkit-progress-bar {
+  background: var(--line);
+  border-radius: 6px;
+}
+.pro progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--red), var(--accent));
+  border-radius: 6px;
+}
+.proline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-block-end: 10px;
+}
+.proline > b {
+  flex-shrink: 0;
+  max-width: 50%;
+}
+.plus {
+  color: var(--green);
+}
+.protip,
+.pro details {
+  background: var(--field);
+  border-radius: 10px;
+  padding: 12px 15px;
+  line-height: 1.8;
+}
+.protip {
+  border-inline-start: 3px solid var(--accent);
+}
+.pro summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.pro details[open] summary,
+.pro details label {
+  margin-bottom: 10px;
+}
+.proai summary svg {
+  vertical-align: middle;
+}
+.pronumbers {
+  display: flex;
+  gap: 11px;
+  flex-wrap: wrap;
+}
+.pronumbers > div {
+  flex: 1;
+  padding: 13px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+.pronumbers strong {
+  display: block;
+  font-size: clamp(18px, 2vw, 25px);
+  font-family: Inter;
+  margin-top: 6px;
+  text-align: start;
+  direction: ltr;
+}
+.proboard {
+  overflow: auto;
+  position: relative;
+  height: 418px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(var(--line) 1px, transparent 1.3px) 0 0/18px 18px,
+    var(--bg);
+}
+.proboard .pronode {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  height: 104px;
+  width: 190px;
+  border-radius: 13px;
+  background: var(--panel);
+  box-shadow: 0 6px 18px #0002;
+  border: 1.5px solid var(--line);
+  flex-flow: column;
+  align-items: stretch;
+  text-align: start;
+  gap: 3px;
+  padding: 10px 14px;
+}
+.pronode b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 16px;
+}
+.pronode strong {
+  color: var(--green);
+  font: 700 19px Inter;
+}
+.pronode small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.proboard .picked {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px #e6002320;
+}
+.protable {
+  overflow: auto;
+}
+.protable td:first-child button {
+  white-space: normal;
+  text-align: start;
+  max-width: 310px;
+}
+.protable th,
+.protable td {
+  padding: 12px;
+}
+@media (max-width: 1060px) {
+  .prosplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .probar button {
+    padding: 11px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  .probar {
+    gap: 5px;
+  }
+  .probar button {
+    align-items: center;
+    text-align: center;
+    font-size: 11px;
+    padding: 10px 3px;
+    gap: 6px;
+    line-height: 1.6;
+    justify-content: flex-start;
+  }
+  .probar small {
+    display: none;
+  }
+  .probar svg {
+    width: 19px;
+  }
+  .pro .box {
+    padding: 14px;
+    gap: 13px;
+  }
+  .pro .row.wrap > .grow {
+    flex-basis: 100%;
+  }
+  .pro .proline {
+    flex-wrap: wrap;
+  }
+  .pro .proline .grow {
+    flex-basis: 75%;
+  }
+  .pro .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .proboard {
+    height: 350px;
+  }
+  .pro .box h2 {
+    font-size: 16px;
+  }
+  .pronumbers > div {
+    min-width: 95px;
+  }
+  .probar button span {
+    overflow-wrap: anywhere;
+  }
+}

@@ -483,6 +483,9 @@ function App() {
   };
   const due = filter("tasks").filter((r) => !r.done && r.date <= day()).length;
   const dateFilter = [
+    "intel",
+    "manager",
+    "revenue",
     "home",
     "products",
     "projects",
@@ -514,6 +517,7 @@ function App() {
       research: "products",
     }[page] || page;
   const sections = {
+    33: t("أدوات القرار", "Decision tools"),
     0: t("الرئيسية", "Workspace"),
     4: t("إدارة العمل", "Workflow"),
     9: t("الأداء والأرباح", "Performance"),
@@ -696,7 +700,12 @@ function App() {
               {["home", "directory", "find", "records"].includes(page) && (
                 <Shortcuts home={page === "home"} />
               )}
-              {page === "pages" ? (
+              {page === "home" && <ProBar />}
+              {["intel", "pilot", "canvas", "revenue", "manager"].includes(
+                page,
+              ) ? (
+                <Pro page={page} />
+              ) : page === "pages" ? (
                 <Pages />
               ) : page === "slides" ? (
                 <Slides />
@@ -808,3 +817,6 @@ function LayersIcon() {
   return <FolderKanban size={18} />;
 }
 createRoot(document.querySelector("#root")).render(<App />);
+
+import { Pro, ProBar } from "./pro";
+import "./pro.css";

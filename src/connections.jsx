@@ -263,9 +263,24 @@ function Batch({ run }) {
     .map((c) => {
       const link = db.links.find((l) => l.content === c.id && l.run === run.id);
       const time = c.time || "18:00",
-        url = link && track(link);
+        design = db.assets.find(
+          (a) =>
+            a.id === c.landingId &&
+            a.project === c.project &&
+            a.builder === "pages",
+        ),
+        stale =
+          c.landingId &&
+          (!design ||
+            !link ||
+            track(link) !== c.bridgeTarget ||
+            design.design !== c.bridgeDesign ||
+            !c.bridgeUrl?.startsWith(location.origin + "/p.html#")),
+        url = stale ? "" : c.bridgeUrl || (link && track(link));
       return {
         ...c,
+        stale,
+        design,
         time,
         url,
         linkRow: link,
@@ -628,6 +643,91 @@ function Batch({ run }) {
             <p dir="auto" style={{ whiteSpace: "pre-line" }}>
               {c.notes}
             </p>
+            {c.landingId && (
+              <div className="row wrap">
+                {c.design && (
+                  <button onClick={() => go("pages", c.landingId)}>
+                    {t("تعديل الصفحة", "Edit landing page")}
+                  </button>
+                )}
+                {c.stale && (
+                  <>
+                    <small>
+                      {t(
+                        "تغيّر التصميم أو الرابط. حدّث نسخة النشر بالرابط الحالي.",
+                        "Design or link changed. Refresh the snapshot with the current URL.",
+                      )}
+                    </small>
+                    {c.design && c.linkRow && (
+                      <button
+                        onClick={async () => {
+                          try {
+                            const data = JSON.parse(c.design.design),
+                              bridgeTarget = track(c.linkRow);
+                            if (
+                              data.kind !== "product" ||
+                              data.offers[0].id !== c.product
+                            )
+                              throw Error();
+                            const bridgeUrl =
+                              location.origin +
+                              "/p.html#" +
+                              (await pack({
+                                ...data,
+                                offers: [
+                                  { ...data.offers[0], url: bridgeTarget },
+                                ],
+                              }));
+                            commit({
+                              ...db,
+                              content: db.content.map((x) =>
+                                x.id === c.id
+                                  ? {
+                                      ...x,
+                                      bridgeUrl,
+                                      bridgeTarget,
+                                      bridgeDesign: c.design.design,
+                                    }
+                                  : x,
+                              ),
+                            });
+                          } catch {
+                            notify(
+                              t(
+                                "راجع تصميم صفحة المنتج ورابطه",
+                                "Check the product page and link",
+                              ),
+                            );
+                          }
+                        }}
+                      >
+                        {t("تحديث نسخة النشر", "Refresh snapshot")}
+                      </button>
+                    )}
+                    <button
+                      onClick={() =>
+                        commit({
+                          ...db,
+                          content: db.content.map((x) =>
+                            x.id === c.id
+                              ? {
+                                  ...x,
+                                  bridgeUrl: "",
+                                  landingId: "",
+                                  bridgeDesign: "",
+                                  bridgeTarget: "",
+                                }
+                              : x,
+                          ),
+                        })
+                      }
+                    >
+                      {t("استخدام الرابط المباشر", "Switch to direct link")}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
             <small dir="ltr">{c.url}</small>
             {!c.valid && (
               <p role="alert">
@@ -743,7 +843,7 @@ function CampaignPages({ run, posts }) {
           const data = template.data;
           const hash = await pack({
             ...data,
-            offers: [{ ...data.offers[0], url: post.url }],
+            offers: [{ ...data.offers[0], url: track(post.linkRow) }],
           });
           return {
             name: post.name,

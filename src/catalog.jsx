@@ -150,6 +150,31 @@ export const suite = [
     "سجّل النتائج دفعة واحدة وقارن الفترات واطبع التقرير",
     "Log daily results, compare periods and print reports",
   ],
+  [
+    "intel",
+    "حلّل صفحة العرض ونقطة التعادل والمخاطر",
+    "Assess positioning, break-even and risks",
+  ],
+  [
+    "pilot",
+    "راجع خطة متكاملة بمحتواها وروابطها ومهامها",
+    "Prepare campaign assets and daily assignments",
+  ],
+  [
+    "canvas",
+    "ارسم مسار الزائر واختبر التحويل والتسرب",
+    "Simulate and edit branching conversion paths",
+  ],
+  [
+    "revenue",
+    "تتبّع العمولة للمنشور وعالج التعارضات",
+    "Trace commissions and fix mismatches",
+  ],
+  [
+    "manager",
+    "حلّل تغيّر الربح وخطّط ليومك",
+    "Explain profit changes and prioritize your day",
+  ],
 ];
 export function Directory() {
   const { t, go, title, mode } = use(),
@@ -167,6 +192,7 @@ export function Directory() {
     t("الربحية", "Growth"),
     t("الأتمتة", "Automation"),
     t("النشر والتقارير", "Publishing & reports"),
+    t("أدوات القرار", "Decision tools"),
     t("المفضلة", "Favorites"),
   ];
   const active = suite
@@ -180,9 +206,10 @@ export function Directory() {
     .filter(
       ({ key, a, b, i }) =>
         (group < 0 ||
-          (group === 7
+          (group === 8
             ? stars.includes(key)
-            : [3, 6, 10, 15, 20, 24, 27].findIndex((x) => i < x) === group)) &&
+            : [3, 6, 10, 15, 20, 24, 27, 32].findIndex((x) => i < x) ===
+              group)) &&
         [a, b, ...nav.find((r) => r[0] === key).slice(2)]
           .join(" ")
           .toLowerCase()

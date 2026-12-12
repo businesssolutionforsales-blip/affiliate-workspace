@@ -138,7 +138,12 @@ async function inspect(value, head, signal, count = 0) {
           if (done) return;
           done = true;
           try {
-            resolve({ status, redirects: count, ...metadata(buf) });
+            resolve({
+              status,
+              redirects: count,
+              ...metadata(buf),
+              excerpt: excerpt(buf),
+            });
           } catch {
             reject(Error());
           }
@@ -174,4 +179,25 @@ export default async function handler(req, res) {
   } catch {
     res.status(422).json({ error: "unavailable" });
   }
+}
+export function excerpt(html) {
+  let depth = 0,
+    ignore = 0,
+    text = "";
+  const target = /^(h[1-4]|p|li|blockquote|button)$/,
+    skip = /^(script|style|svg|noscript|nav|footer)$/;
+  new Parser({
+    onopentag(tag) {
+      if (skip.test(tag)) ignore++;
+      if (target.test(tag)) depth++;
+    },
+    ontext(s) {
+      if (depth && !ignore && text.length < 5000) text += " " + s;
+    },
+    onclosetag(tag) {
+      if (skip.test(tag)) ignore--;
+      if (target.test(tag)) depth--;
+    },
+  }).end(html);
+  return text.replace(/\s+/g, " ").trim().slice(0, 5000);
 }
