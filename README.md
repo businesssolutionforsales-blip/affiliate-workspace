@@ -31,3 +31,15 @@ Product analysis fetches public HTTPS metadata only on demand. Some vendors bloc
 Use a unique Sub ID for every tracked creative when your network permits it. A compatible USD report with subid, date, commission, orders and status can be matched to saved links. Shared IDs must be disambiguated by project. No visitor tracking server is used.
 
 File attachments are stored locally in IndexedDB, with a 30 MB batch limit. Settings backups include attachments. Keep exports private. A/B intervals use the Newcombe method for independent proportions and require a properly randomized test. Do not use them for repeated or overlapping exposures.
+
+## Campaign automation
+
+Open /#market to search the public OpenAffiliate registry. Only the search parameters leave your browser through the programs endpoint. Results may be cached for 15 minutes. Check terms with the merchant and use your own approved tracking link. A program rate does not establish a dollar payout.
+
+In /#launch, select a product and verify the audience and feature. Choose a schedule, optionally add a network-approved Sub ID and review the whole run before saving. The local generator creates editable copy. You can import your own JSON captions or generate them with a Vercel AI Gateway key. Saved campaigns include a strategy, drafts, tracking links and tasks. Existing tracking parameters are protected. The dashboard flags losses of at least $10 in spend with negative net after pending commissions, 100 clicks without a confirmed or pending sale in seven days, and links expiring within three days.
+
+In /#queue, use the general export or the upcoming drafts export for Buffer. The latter uses local times and needs a matching channel timezone. Instagram and Pinterest exports need public media links. Pinterest requires an existing board. Media URLs entered here are temporary. Actual scheduling is optional, for personal workspaces with a Buffer token and connected Facebook page. Confirm each text post. A local receipt prevents blind retries after a network error. Check Buffer before retrying and manage external cancellations there. Local undo, edits and backups cannot reverse remote operations. Check external schedules after restoring backups or changing devices.
+
+In /#sync, enter a publisher ID and Awin token and fetch up to 31 UTC transaction days. Preview before applying. Awin matches unique clickref values across this workspace. Only USD transactions with supported statuses and nonnegative amounts are imported. Sale events count toward sales. Rerun the original time window to refresh statuses. Do not import the same transactions by CSV. The app does not run a background worker.
+
+API requests go through the app server to the chosen provider. Keys are held in form memory only, never in a project, log written by the app or backup. Run npm test for offline fixtures. End-to-end provider testing requires authorized test accounts.

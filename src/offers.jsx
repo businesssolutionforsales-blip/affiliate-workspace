@@ -307,6 +307,9 @@ export function Analyzer() {
               {t("تحليل متعمق بالذكاء الاصطناعي", "Deeper AI analysis")}
             </button>
           )}
+          <button disabled={!p.id} onClick={() => go("launch", p.id)}>
+            {t("تجهيز حملة", "Build campaign")}
+          </button>
           <button disabled={!p.id} onClick={() => go("angles", p.id)}>
             {t("اقتراح زوايا", "Build angles")}
           </button>

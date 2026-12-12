@@ -86,6 +86,10 @@ export const nav = [
   ["target", Target, "مخطط الأرباح", "Goal planner"],
   ["advisor", Sparkles, "المستشار الذكي", "AI advisor"],
   ...pages,
+  ["market", Compass, "بحث البرامج", "Program search"],
+  ["launch", WandSparkles, "تجهيز حملة", "Build campaign"],
+  ["queue", CalendarDays, "قائمة النشر", "Publishing queue"],
+  ["sync", Wallet, "مزامنة العمولات", "Commission sync"],
   ["settings", Settings2, "الإعدادات", "Settings"],
 ];
 export const labels = {

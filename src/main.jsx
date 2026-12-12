@@ -1,3 +1,5 @@
+import { Shortcuts, Launch, Market } from "./automation";
+import { Sync, Queue } from "./connections";
 import { Directory, suite } from "./catalog";
 import { Finder, Analyzer, LinkChecks } from "./offers";
 import { Creative, Library, backup, recover } from "./creative";
@@ -403,6 +405,14 @@ function App() {
     if (commit({ ...db, [k]: list }) && hide) close();
   }
   function remove(k, row) {
+    if (k === "plans" && row.run && db.content.some((x) => x.run === row.id))
+      return notify(
+        t(
+          "الخطة مرتبطة بقائمة النشر",
+          "This plan is linked to your publishing queue",
+        ),
+      );
+
     if (
       tables.some((a) =>
         db[a].some((x) =>
@@ -494,6 +504,7 @@ function App() {
     9: t("الأداء والأرباح", "Performance"),
     13: t("أدوات النمو", "Growth tools"),
     19: t("أدوات متخصصة", "Specialized"),
+    26: t("أتمتة الحملات", "Campaign automation"),
   };
   return (
     <C.Provider value={ctx}>
@@ -666,7 +677,18 @@ function App() {
               </div>
             </div>
             <div className="stack" key={page + mode + pid}>
-              {page === "directory" ? (
+              {["home", "directory", "find", "records"].includes(page) && (
+                <Shortcuts home={page === "home"} />
+              )}
+              {page === "market" ? (
+                <Market />
+              ) : page === "launch" ? (
+                <Launch />
+              ) : page === "queue" ? (
+                <Queue />
+              ) : page === "sync" ? (
+                <Sync />
+              ) : page === "directory" ? (
                 <Directory />
               ) : page === "analyze" ? (
                 <Analyzer />
