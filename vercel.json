@@ -1,4 +1,5 @@
 {
+  "rewrites": [{ "source": "/go/:id", "destination": "/visit.html" }],
   "framework": "vite",
   "headers": [
     {

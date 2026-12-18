@@ -833,7 +833,9 @@ export function Library({ swipe = false }) {
                 </button>
               }
             >
-              {["pages", "slides", "canvas"].includes(r.builder) && (
+              {["pages", "slides", "canvas", "tracker", "rules"].includes(
+                r.builder,
+              ) && (
                 <button
                   className="primary"
                   onClick={() => ctx.go(r.builder, r.id)}

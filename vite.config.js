@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   build: {
     rollupOptions: {
-      input: ["index.html", "p.html"],
+      input: ["index.html", "p.html", "visit.html"],
       output: {
         manualChunks(id) {
           if (

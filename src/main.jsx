@@ -349,7 +349,7 @@ function App() {
   const saved = useRef(ls.getItem("affios.v1." + mode));
   const latest = useRef(db);
   latest.current = db;
-  function commit(next) {
+  function commit(next, run = true) {
     if (latest.current !== db) {
       notify(
         t(
@@ -376,13 +376,21 @@ function App() {
         );
         return false;
       }
+      const automated = run ? autoRules(next) : { next, created: [] };
+      next = automated.next;
+      if (!validate(next)) return false;
       let raw = JSON.stringify(next);
       ls.setItem(key, raw);
       saved.current = raw;
       history(db);
       setDB(next);
       if (pid && !next.projects.some((x) => x.id === pid)) setPid("");
-      notify(t("تم الحفظ على هذا الجهاز", "Saved on this device"));
+      notify(
+        automated.created.length
+          ? t("تم الحفظ وتنفيذ قواعد بعدد ", "Saved and ran workflows · ") +
+              automated.created.length
+          : t("تم الحفظ على هذا الجهاز", "Saved on this device"),
+      );
       return true;
     } catch {
       notify(
@@ -450,7 +458,7 @@ function App() {
       close();
   }
   function undo() {
-    if (previousDb && commit(previousDb)) history(null);
+    if (previousDb && commit(previousDb, false)) history(null);
   }
   const ctx = {
     ar,
@@ -517,6 +525,7 @@ function App() {
       research: "products",
     }[page] || page;
   const sections = {
+    38: t("التتبع والتحويل", "Tracking & conversion"),
     33: t("أدوات القرار", "Decision tools"),
     0: t("الرئيسية", "Workspace"),
     4: t("إدارة العمل", "Workflow"),
@@ -700,10 +709,17 @@ function App() {
               {["home", "directory", "find", "records"].includes(page) && (
                 <Shortcuts home={page === "home"} />
               )}
-              {page === "home" && <ProBar />}
-              {["intel", "pilot", "canvas", "revenue", "manager"].includes(
-                page,
-              ) ? (
+              {page === "home" && (
+                <>
+                  <Nav6 />
+                  <ProBar />
+                </>
+              )}
+              {convertPages.some((x) => x[0] === page) ? (
+                <Conversion page={page} />
+              ) : ["intel", "pilot", "canvas", "revenue", "manager"].includes(
+                  page,
+                ) ? (
                 <Pro page={page} />
               ) : page === "pages" ? (
                 <Pages />
@@ -818,5 +834,8 @@ function LayersIcon() {
 }
 createRoot(document.querySelector("#root")).render(<App />);
 
+import { Conversion, Nav6 } from "./convert";
+import { convertPages } from "./ui";
+import { autoRules } from "./conversion";
 import { Pro, ProBar } from "./pro";
 import "./pro.css";

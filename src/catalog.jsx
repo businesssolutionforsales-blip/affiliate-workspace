@@ -175,6 +175,31 @@ export const suite = [
     "حلّل تغيّر الربح وخطّط ليومك",
     "Explain profit changes and prioritize your day",
   ],
+  [
+    "tracker",
+    "أنشئ رابطًا دائمًا وتابع الجلسات والنقرات",
+    "Publish a measurable link and track sessions",
+  ],
+  [
+    "designer",
+    "اسحب الأقسام وخصّص نسخة الموبايل",
+    "Drag page sections and customize mobile layout",
+  ],
+  [
+    "traffic",
+    "وزّع الزيارات على عروض ونسخ مختلفة",
+    "Split traffic across offers and variants",
+  ],
+  [
+    "insights",
+    "قارن الانتقال للعرض بالمبيعات المسجلة",
+    "Compare outbound sessions with logged sales",
+  ],
+  [
+    "rules",
+    "حوّل شروط الأداء إلى مهام وأفكار",
+    "Turn results into tasks and drafts",
+  ],
 ];
 export function Directory() {
   const { t, go, title, mode } = use(),
@@ -193,6 +218,7 @@ export function Directory() {
     t("الأتمتة", "Automation"),
     t("النشر والتقارير", "Publishing & reports"),
     t("أدوات القرار", "Decision tools"),
+    t("التتبع والتحويل", "Tracking & conversion"),
     t("المفضلة", "Favorites"),
   ];
   const active = suite
@@ -206,9 +232,9 @@ export function Directory() {
     .filter(
       ({ key, a, b, i }) =>
         (group < 0 ||
-          (group === 8
+          (group === 9
             ? stars.includes(key)
-            : [3, 6, 10, 15, 20, 24, 27, 32].findIndex((x) => i < x) ===
+            : [3, 6, 10, 15, 20, 24, 27, 32, 37].findIndex((x) => i < x) ===
               group)) &&
         [a, b, ...nav.find((r) => r[0] === key).slice(2)]
           .join(" ")

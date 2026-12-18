@@ -1,0 +1,125 @@
+.cv6 fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.v6caption {
+  margin-bottom: 9px;
+}
+.v6caption small {
+  color: var(--accent);
+  font: 750 13px Inter;
+}
+.studio6 {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr);
+  gap: var(--g);
+  align-items: start;
+}
+.preview6 {
+  position: sticky;
+  top: 85px;
+  max-height: calc(100vh - 105px);
+  overflow: auto;
+}
+.preview6 .offer6 {
+  flex-shrink: 0;
+}
+.cv6 input[type="color"] {
+  padding: 4px;
+  min-width: 50px;
+  height: 38px;
+}
+.cv6 .layer6 {
+  justify-content: flex-start;
+  background: var(--field);
+  white-space: normal;
+  text-align: start;
+  overflow: hidden;
+}
+.cv6 .layer6.current {
+  border-color: var(--accent);
+  background: var(--active);
+}
+.layer6 small {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv6 .row > select {
+  max-width: min(100%, 350px);
+}
+.cv6 .row > input.grow {
+  width: auto;
+  min-width: 110px;
+}
+.cv6 .toolfields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 13px;
+}
+.splitbar {
+  display: flex;
+  overflow: hidden;
+  border-radius: 9px;
+  direction: ltr;
+}
+.splitbar div {
+  min-width: 0;
+  color: white;
+  overflow: hidden;
+  text-align: center;
+  padding-block: 9px;
+  font: 700 16px Inter;
+}
+.cv6 .step6 {
+  display: grid;
+  gap: 12px;
+  background: var(--field);
+  border-radius: 14px;
+  padding: 16px;
+  border-inline-start: 3px solid var(--accent);
+}
+.cv6 .box > svg {
+  align-self: center;
+  color: var(--accent);
+}
+.cv6 .propost {
+  padding: 15px;
+  background: var(--field);
+  border-radius: 14px;
+}
+.funnel6 {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  overflow: hidden;
+}
+.funnel6 div {
+  width: 100%;
+  padding: 12px;
+  text-align: center;
+  background: var(--red);
+  color: white;
+  font: 700 19px Inter;
+  clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%);
+}
+.funnel6 div + div {
+  background: #116e58;
+}
+@media (max-width: 850px) {
+  .studio6 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .preview6 {
+    position: static;
+    max-height: none;
+  }
+  .cv6 .toolfields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cv6 .row > .grow {
+    flex-basis: 100%;
+  }
+}

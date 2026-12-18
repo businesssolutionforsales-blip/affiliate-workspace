@@ -82,6 +82,14 @@ export const proPages = [
   ["revenue", Attribution, "مصادر العمولات", "Revenue attribution"],
   ["manager", Bot, "مدير الأفلييت", "Affiliate manager"],
 ];
+import { Shuffle, Waypoints } from "lucide-react";
+export const convertPages = [
+  ["tracker", MousePointerClick, "التتبع الذكي", "Smart tracker"],
+  ["designer", PanelsTopLeft, "محرّر الهبوط", "Page studio"],
+  ["traffic", Shuffle, "توزيع الزيارات", "Link rotator"],
+  ["insights", ChartNoAxesCombined, "نتائج الفانيل", "Funnel analytics"],
+  ["rules", Waypoints, "قواعد الأتمتة", "Workflows"],
+];
 export const nav = [
   ["home", LayoutDashboard, "نظرة عامة", "Overview"],
   ["projects", Layers3, "المشاريع", "Projects"],
@@ -111,6 +119,7 @@ export const nav = [
   ["slides", GalleryHorizontalEnd, "استوديو الكاروسيل", "Carousel studio"],
   ["report", FileChartColumn, "تقرير المنشورات", "Post report"],
   ...proPages,
+  ...convertPages,
   ["settings", Settings2, "الإعدادات", "Settings"],
 ];
 export const labels = {
