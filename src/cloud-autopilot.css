@@ -1,0 +1,36 @@
+.cloudAuto { border-color: color-mix(in srgb, var(--accent) 34%, var(--line)); }
+.cloudAuto .cloudIntro { line-height: 1.8; max-width: 1000px; }
+.cloudState { display:inline-flex; align-items:center; gap:6px; color:var(--sub); font-size:12px; }
+.cloudState.on { color:var(--green); }
+.cloudLogin { display:grid; gap:13px; padding:16px; background:var(--field); border:1px solid var(--line); border-radius:13px; max-width:650px; }
+.cloudLogin label { display:grid; gap:7px; }
+.cloudLogin input { width:100%; box-sizing:border-box; }
+.cloudVerify { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
+.cloudVerify label { flex:1; min-width:180px; }
+.cloudWorkspace { display:grid; gap:16px; }
+.cloudAccount { padding:10px 0; border-bottom:1px solid var(--line); }
+.cloudAccount span { display:inline-flex; align-items:center; gap:7px; overflow-wrap:anywhere; }
+.cloudAccount svg { color:var(--green); }
+.cloudStats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.cloudStats > div { display:grid; gap:6px; padding:13px; background:var(--field); border:1px solid var(--line); border-radius:11px; min-width:0; }
+.cloudStats b { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.cloudActions { gap:8px; }
+.cloudActions button,.cloudAccount button { display:inline-flex; align-items:center; gap:7px; }
+.cloudNote,.cloudFoot { line-height:1.75; color:var(--sub); }
+.cloudSection { display:grid; gap:8px; }
+.cloudSection > b,.cloudSection > .row > b { display:inline-flex; align-items:center; gap:7px; }
+.cloudOffer,.cloudAlert,.cloudRun { display:flex; align-items:center; gap:12px; padding:12px; background:var(--field); border:1px solid var(--line); border-radius:10px; min-width:0; }
+.cloudOffer .grow,.cloudAlert .grow { display:grid; gap:5px; min-width:0; overflow-wrap:anywhere; }
+.cloudOffer small,.cloudAlert small,.cloudRun small { color:var(--sub); overflow-wrap:anywhere; }
+.cloudOffer small[dir="ltr"] { text-align:left; }
+.cloudAlert.unread { border-inline-start:3px solid var(--accent); }
+.cloudAlert b { color:var(--text); }
+.cloudRun { flex-wrap:wrap; justify-content:space-between; }
+.cloudRun .ok { color:var(--green); }
+.cloudError { color:var(--red) !important; }
+.cloudSuccess { color:var(--green); }
+@media(max-width:700px) {
+  .cloudStats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cloudVerify { display:grid; }
+  .cloudOffer { align-items:flex-start; }
+}
