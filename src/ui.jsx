@@ -91,6 +91,18 @@ export const convertPages = [
   ["rules", Waypoints, "قواعد الأتمتة", "Workflows"],
 ];
 import { Film, Layers, Repeat2, ChartSpline } from "lucide-react";
+import {
+  Trophy as Win8,
+  Binoculars as Spy8,
+  Radar as Radar8,
+  BellRing as Bell8,
+} from "lucide-react";
+export const intelPages = [
+  ["winners", Win8, "فرص المنتجات", "Product finder"],
+  ["rivals", Spy8, "تحليل المنافسين", "Competitor research"],
+  ["radar", Radar8, "رادار الترندات", "Trend radar"],
+  ["watch", Bell8, "مراقبة العروض", "Offer monitor"],
+];
 export const productionPages = [
   ["batch", Layers, "إنتاج الدفعات", "Batch production"],
   ["ugc", Film, "استوديو UGC", "UGC studio"],
@@ -128,6 +140,7 @@ export const nav = [
   ...proPages,
   ...convertPages,
   ...productionPages,
+  ...intelPages,
   ["settings", Settings2, "الإعدادات", "Settings"],
 ];
 export const labels = {

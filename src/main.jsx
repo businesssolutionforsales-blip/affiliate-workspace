@@ -491,6 +491,7 @@ function App() {
   };
   const due = filter("tasks").filter((r) => !r.done && r.date <= day()).length;
   const dateFilter = [
+    "winners",
     "creativeLab",
     "intel",
     "manager",
@@ -526,6 +527,7 @@ function App() {
       research: "products",
     }[page] || page;
   const sections = {
+    47: t("ذكاء السوق", "Market intelligence"),
     43: t("إنتاج المحتوى", "Production"),
     38: t("التتبع والتحويل", "Tracking & conversion"),
     33: t("أدوات القرار", "Decision tools"),
@@ -713,12 +715,15 @@ function App() {
               )}
               {page === "home" && (
                 <>
+                  <Nav8 home />
                   <ProductionNav home />
                   <Nav6 />
                   <ProBar />
                 </>
               )}
-              {productionPages.some((x) => x[0] === page) ? (
+              {intelPages.some((x) => x[0] === page) ? (
+                <Intelligence page={page} key={focus} />
+              ) : productionPages.some((x) => x[0] === page) ? (
                 <Production key={focus} page={page} />
               ) : convertPages.some((x) => x[0] === page) ? (
                 <Conversion page={page} />
@@ -846,5 +851,7 @@ import { Pro, ProBar } from "./pro";
 import "./pro.css";
 
 import { Production, ProductionNav } from "./production.jsx";
-import { productionPages } from "./ui";
+import { Intelligence, Nav8 } from "./intelligence.jsx";
+import "./intelligence.css";
+import { intelPages, productionPages } from "./ui";
 import "./production.css";

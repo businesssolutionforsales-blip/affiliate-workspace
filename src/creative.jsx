@@ -842,6 +842,8 @@ export function Library({ swipe = false }) {
                 "batch",
                 "ugc",
                 "remix",
+                "rivals",
+                "radar",
               ].includes(r.builder) && (
                 <button
                   className="primary"

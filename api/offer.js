@@ -143,6 +143,8 @@ async function inspect(value, head, signal, count = 0) {
               redirects: count,
               ...metadata(buf),
               excerpt: excerpt(buf),
+              ...signals(buf, u.href),
+              finalHost: u.hostname,
             });
           } catch {
             reject(Error());
@@ -200,4 +202,58 @@ export function excerpt(html) {
     },
   }).end(html);
   return text.replace(/\s+/g, " ").trim().slice(0, 5000);
+}
+
+export function signals(html, url) {
+  const headlines = [],
+    actions = [],
+    destinations = [];
+  let skip = 0,
+    current = null;
+  const ignored = /^(script|style|noscript|svg|header|nav|footer)$/;
+  new Parser({
+    onopentag(tag, attrs) {
+      if (ignored.test(tag)) skip++;
+      if (!skip && /^(a|button|h[1-3])$/.test(tag))
+        current = { tag, value: "", href: attrs.href };
+    },
+    ontext(s) {
+      if (current && !skip && current.value.length < 250) current.value += s;
+    },
+    onclosetag(tag) {
+      if (ignored.test(tag)) skip = Math.max(0, skip - 1);
+      if (current?.tag !== tag) return;
+      const label = current.value.replace(/\s+/g, " ").trim().slice(0, 180),
+        href = current.href;
+      current = null;
+      if (!label) return;
+      if (tag.startsWith("h")) {
+        if (headlines.length < 12 && !headlines.includes(label))
+          headlines.push(label);
+        return;
+      }
+      const cta =
+        tag === "button" ||
+        /buy|shop|check|learn|claim|try|start|get|sign up|order|join|download|compare|اشتر|اطلب|جرّ?ب|سجّ?ل|اعرف|تحميل|تسوّ?ق|ابدأ/i.test(
+          label,
+        );
+      if (cta && actions.length < 12 && !actions.includes(label))
+        actions.push(label);
+      if (!href || href.startsWith("#") || destinations.length >= 16) return;
+      try {
+        const dest = new URL(href, url);
+        if (dest.protocol !== "https:" || dest.username || dest.password)
+          return;
+        const target = dest.origin + dest.pathname.slice(0, 240);
+        if (!destinations.some((x) => x.target === target))
+          destinations.push({
+            label,
+            target,
+            cta,
+            external: dest.origin !== new URL(url).origin,
+          });
+      } catch {}
+    },
+  }).end(html);
+  return { headlines, actions, destinations };
 }
