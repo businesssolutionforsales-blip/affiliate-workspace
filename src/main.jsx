@@ -52,6 +52,17 @@ import {
 } from "./tools";
 import { Autopilot, AutoHome, useAutopilot } from "./autopilot.jsx";
 const ls = localStorage;
+const cloudCallback = new URLSearchParams(location.hash.replace(/^#/, ""));
+if (cloudCallback.get("access_token")) {
+  const expiresIn = Number(cloudCallback.get("expires_in") || 3600);
+  sessionStorage.setItem("affios.cloud.session", JSON.stringify({
+    access_token: cloudCallback.get("access_token"),
+    refresh_token: cloudCallback.get("refresh_token"),
+    token_type: cloudCallback.get("token_type") || "bearer",
+    expires_at: Date.now() + expiresIn * 1000,
+  }));
+  history.replaceState(null, "", location.pathname + location.search + "#autopilot");
+}
 const fromHash = () =>
   nav.find((x) => x[0] === location.hash.slice(1))?.[0] || "home";
 function read(mode) {
