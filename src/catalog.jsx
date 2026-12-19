@@ -240,6 +240,11 @@ export const suite = [
     "راقب تغيّر الأسعار والعمولات وصلاحية الروابط",
     "Check price changes, terms and expiring links",
   ],
+  [
+    "autopilot",
+    "جدولة فحص العروض وتنبيهات الأداء ومهام المتابعة",
+    "Schedule checks, performance alerts and follow-up tasks",
+  ],
 ];
 export function Directory() {
   const { t, go, title, mode } = use(),
@@ -276,7 +281,7 @@ export function Directory() {
         (group < 0 ||
           (group === 11
             ? stars.includes(key)
-            : [3, 6, 10, 15, 20, 24, 27, 32, 37, 41, 45].findIndex(
+            : [3, 6, 10, 15, 20, 24, 27, 32, 37, 41, 46].findIndex(
                 (x) => i < x,
               ) === group)) &&
         [a, b, ...nav.find((r) => r[0] === key).slice(2)]

@@ -50,6 +50,7 @@ import {
   Advisor,
   Studio,
 } from "./tools";
+import { Autopilot, AutoHome, useAutopilot } from "./autopilot.jsx";
 const ls = localStorage;
 const fromHash = () =>
   nav.find((x) => x[0] === location.hash.slice(1))?.[0] || "home";
@@ -64,6 +65,7 @@ function read(mode) {
 }
 function Settings() {
   const {
+    auto,
     db,
     t,
     mode,
@@ -86,13 +88,20 @@ function Settings() {
       if (
         confirm(
           t(
-            "استبدال بيانات المساحة الحالية بالنسخة المختارة؟",
-            "Replace this workspace with the selected backup?",
+            "استبدال بيانات المساحة الحالية بالنسخة المختارة وإيقاف الجدول وإلغاء اختيار صفحات الفحص؟",
+            "Replace this workspace, pause Autopilot and deselect scheduled pages?",
           ),
         )
       ) {
         await recover(data);
-        commit(data.db);
+        if (commit(data.db))
+          auto.update({
+            enabled: false,
+            selected: [],
+            active: [],
+            tasks: false,
+            desktop: false,
+          });
       }
     } catch {
       notify(
@@ -489,6 +498,8 @@ function App() {
     modal,
     notify,
   };
+  ctx.autoBase = saved;
+  ctx.auto = useAutopilot(ctx);
   const due = filter("tasks").filter((r) => !r.done && r.date <= day()).length;
   const dateFilter = [
     "winners",
@@ -577,6 +588,9 @@ function App() {
                   >
                     <I size={18} />
                     <span>{title(k)}</span>
+                    {k === "autopilot" && !!ctx.auto.unread && (
+                      <em>{ctx.auto.unread}</em>
+                    )}
                     {k === "tasks" && !!due && <em>{due}</em>}
                   </button>
                 </React.Fragment>
@@ -715,13 +729,16 @@ function App() {
               )}
               {page === "home" && (
                 <>
+                  <AutoHome />
                   <Nav8 home />
                   <ProductionNav home />
                   <Nav6 />
                   <ProBar />
                 </>
               )}
-              {intelPages.some((x) => x[0] === page) ? (
+              {page === "autopilot" ? (
+                <Autopilot />
+              ) : intelPages.some((x) => x[0] === page) ? (
                 <Intelligence page={page} key={focus} />
               ) : productionPages.some((x) => x[0] === page) ? (
                 <Production key={focus} page={page} />

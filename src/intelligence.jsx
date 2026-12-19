@@ -23,8 +23,9 @@ async function request(url, body) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
+          signal: AbortSignal.timeout(16000),
         }
-      : {},
+      : { signal: AbortSignal.timeout(16000) },
   );
   if (!r.ok) throw Error();
   return r.json();
@@ -980,7 +981,7 @@ function historyOf(p) {
     return [];
   }
 }
-async function snapshot(p) {
+export async function snapshot(p) {
   const [page, registry] = await Promise.all([
     request("/api/offer", { url: p.url }).catch(() => ({ status: 0 })),
     p.registry
@@ -1064,7 +1065,7 @@ function Watch() {
       >
         <small>
           {t(
-            "الفحص عند الطلب فقط وقد يُحتسب زيارة. استخدم صفحة المنتج العامة. أول فحص يسجّل خط الأساس. نحتفظ بآخر 15 فحصًا محليًا. نراجع العمولة ومدة التتبع من OpenAffiliate عند تطابق البرنامج، وإلا تُستخدم التعديلات المحلية للعروض اليدوية.",
+            "الفحص هنا يدوي وقد يُحتسب زيارة. استخدم صفحة المنتج العامة. أول فحص يسجّل خط الأساس. نحتفظ بآخر 15 فحصًا محليًا. نراجع العمولة ومدة التتبع من OpenAffiliate عند تطابق البرنامج، وإلا تُستخدم التعديلات المحلية للعروض اليدوية.",
             "Manual checks may count as visits. Use public product pages. First check sets a baseline. Last 15 checks stored locally. Rate and cookie from matched OpenAffiliate listings, local edits for manual offers.",
           )}
         </small>
@@ -1093,6 +1094,9 @@ function Watch() {
           </select>
           <button aria-pressed={only} onClick={() => O(!only)}>
             {t("التنبيهات", "Alerts")} · {alerts.length}
+          </button>
+          <button onClick={() => go("autopilot")}>
+            {t("جدولة الفحص", "Schedule checks")}
           </button>
           <button onClick={() => go("winners")}>
             {t("استكشف المنتجات", "Explore products")}

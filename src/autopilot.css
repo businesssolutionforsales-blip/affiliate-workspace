@@ -1,0 +1,112 @@
+.autoHome {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  height: auto;
+}
+.autoHome span {
+  font: inherit;
+  margin-inline-start: auto;
+}
+.hero9 {
+  display: grid;
+  gap: 18px;
+  padding: clamp(16px, 3vw, 30px);
+  background:
+    radial-gradient(ellipse at 5% 0%, var(--active), transparent 68%),
+    var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.hero9 > .row:first-child b {
+  font: 750 19px Inter;
+}
+.hero9 svg,
+.auto9 [role="alert"] {
+  color: var(--accent);
+}
+.hero9 .primary svg {
+  color: inherit;
+}
+.stats9,
+.controls9 {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(156px, 100%), 1fr));
+}
+.stats9 > div {
+  padding: 13px 15px;
+  border-inline-start: 2px solid var(--red);
+  background: var(--field);
+  border-radius: 9px;
+  display: grid;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.auto9 .check9 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-direction: row;
+  cursor: pointer;
+  padding: 10px;
+  background: var(--field);
+  border-radius: 10px;
+  margin: 6px 0;
+}
+.check9 input {
+  flex-shrink: 0;
+}
+.check9 small {
+  display: block;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.event9 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.event9 > .grow {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.decision9 {
+  border-inline-start: 3px solid var(--sub);
+  padding-inline-start: 10px;
+}
+.decision9.grow {
+  border-color: var(--green);
+}
+.decision9:is(.loss, .drop, .zero) {
+  border-color: var(--red);
+}
+@media (max-width: 600px) {
+  .stats9,
+  .controls9 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats9 b {
+    font-size: 12px;
+  }
+  .autoHome span {
+    display: none;
+  }
+  .autoHome b {
+    margin-inline-end: auto;
+  }
+  .hero9 > .row:first-child b {
+    font-size: 16px;
+  }
+  .auto9 .nav7 button {
+    font-size: 11px;
+  }
+}

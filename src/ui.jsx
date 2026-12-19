@@ -141,6 +141,7 @@ export const nav = [
   ...convertPages,
   ...productionPages,
   ...intelPages,
+  ["autopilot", Radar8, "التشغيل التلقائي", "Autopilot"],
   ["settings", Settings2, "الإعدادات", "Settings"],
 ];
 export const labels = {
