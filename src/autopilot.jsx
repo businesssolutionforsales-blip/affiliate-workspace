@@ -13,6 +13,7 @@ import { uid, day } from "./model";
 import { csv } from "./manage";
 import { Activity, Clock3, BellRing, ScanLine } from "lucide-react";
 import "./autopilot.css";
+import { CloudAutopilot } from "./cloud-autopilot.jsx";
 
 const words = {
   sample: [
@@ -367,6 +368,7 @@ function Settings() {
     }
   }
   return (
+    <>
     <Card
       title={t("جدول مساحة العمل", "Workspace schedule")}
       extra={
@@ -468,6 +470,8 @@ function Settings() {
         <small role="status">{plan.enabled && msg}</small>
       </div>
     </Card>
+    <CloudAutopilot />
+    </>
   );
 }
 function Decisions() {
