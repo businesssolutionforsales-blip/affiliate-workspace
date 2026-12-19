@@ -1,0 +1,212 @@
+.entry7 {
+  background: linear-gradient(120deg, var(--active), var(--panel) 60%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 15px 18px;
+}
+.entry7 summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.entry7 svg,
+.count7 {
+  color: var(--accent);
+}
+.entry7 span {
+  margin-inline-start: auto;
+  font: 600 13px Inter;
+  color: var(--sub);
+}
+.entry7[open] summary {
+  margin-bottom: 14px;
+}
+.nav7 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.prod7 fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+  gap: 12px;
+}
+.prod7 .toolfields,
+.mix7 {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+}
+.mix7 label:not(.btn) {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text);
+  background: var(--field);
+  font-weight: 700;
+}
+.mix7 span {
+  overflow-wrap: anywhere;
+}
+.mix7 small {
+  display: block;
+  color: var(--sub);
+  font-weight: 500;
+  font-size: 11px;
+}
+.mix7 label.on7 {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  background: var(--active);
+}
+.prod7 .mix7 input[type="number"] {
+  max-width: 65px;
+  padding: 7px;
+  direction: ltr;
+  font: 700 16px Inter;
+}
+.steps7,
+.strip7 {
+  display: flex;
+  gap: 8px;
+}
+.steps7 button,
+.strip7 button {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  text-align: start;
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 11px;
+}
+.steps7 b {
+  color: var(--accent);
+  font: 700 13px Inter;
+}
+.prod7 .active7 {
+  background: var(--active);
+  border-color: var(--accent);
+}
+.work7 {
+  display: grid;
+  grid-template-columns: minmax(255px, 32%) minmax(0, 1fr);
+  gap: var(--g);
+}
+.rail7 {
+  position: sticky;
+  top: 90px;
+  max-height: 78vh;
+  overflow: auto;
+  align-self: start;
+  display: grid;
+  gap: 8px;
+}
+.rail7 .row {
+  background: var(--panel);
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.rail7 .active7 {
+  border-color: var(--accent);
+  background: var(--active);
+}
+.rail7 button {
+  display: grid;
+  justify-content: stretch;
+  flex: 1;
+  white-space: normal;
+  height: auto;
+  text-align: start;
+  border: 0;
+  background: none;
+  padding: 14px 4px;
+}
+.rail7 button b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.strip7 button {
+  flex-direction: column;
+  padding-inline: 0;
+  gap: 4px;
+}
+.slate7 {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: radial-gradient(ellipse at top right, #611524, #121416 75%);
+  color: white;
+  padding: 26px 20px;
+  border-radius: 12px;
+}
+.slate7 span,
+.count7 {
+  font: 800 30px Inter;
+}
+.slate7 small {
+  color: #f0b7be;
+}
+.prod7 .row > select {
+  max-width: min(100%, 385px);
+}
+.prod7 .propost {
+  background: var(--field);
+  border-radius: 12px;
+  padding: 14px;
+}
+.prod7 .propost summary {
+  list-style: none;
+}
+.prod7 .propost summary b {
+  flex-shrink: 0;
+}
+.prod7 .proline {
+  margin-top: 15px;
+}
+.prod7 .protable td button {
+  max-width: 420px;
+  white-space: normal;
+  text-align: start;
+}
+.prod7 textarea[name="body"],
+.prod7 textarea[name="source"] {
+  min-height: 190px;
+}
+@media (max-width: 840px) {
+  .work7 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rail7 {
+    position: static;
+    max-height: 230px;
+  }
+  .steps7 button {
+    flex-direction: column;
+    padding: 7px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .entry7 span {
+    display: none;
+  }
+  .entry7 summary b {
+    flex: 1;
+  }
+  .prod7 .mix7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mix7 label:not(.btn) {
+    flex-direction: column;
+  }
+  .prod7 .mix7 input[type="number"] {
+    max-width: 100%;
+  }
+}

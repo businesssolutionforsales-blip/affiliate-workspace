@@ -200,6 +200,26 @@ export const suite = [
     "حوّل شروط الأداء إلى مهام وأفكار",
     "Turn results into tasks and drafts",
   ],
+  [
+    "batch",
+    "جهّز حملة متعددة القنوات وراجع المواعيد والروابط",
+    "Plan a multi-channel campaign with individual links",
+  ],
+  [
+    "ugc",
+    "صمّم مشاهد الفيديو وصدّر الترجمة وخطة التصوير",
+    "Build a shot list and export timed captions",
+  ],
+  [
+    "remix",
+    "حوّل نصًا طويلًا إلى مسودات قصيرة وشرائح",
+    "Adapt long-form copy to posts and slides",
+  ],
+  [
+    "creativeLab",
+    "قارن أداء الافتتاحيات والزوايا والدعوات للفعل",
+    "Compare hooks, angles and calls to action",
+  ],
 ];
 export function Directory() {
   const { t, go, title, mode } = use(),
@@ -219,6 +239,7 @@ export function Directory() {
     t("النشر والتقارير", "Publishing & reports"),
     t("أدوات القرار", "Decision tools"),
     t("التتبع والتحويل", "Tracking & conversion"),
+    t("إنتاج المحتوى", "Production"),
     t("المفضلة", "Favorites"),
   ];
   const active = suite
@@ -232,9 +253,9 @@ export function Directory() {
     .filter(
       ({ key, a, b, i }) =>
         (group < 0 ||
-          (group === 9
+          (group === 10
             ? stars.includes(key)
-            : [3, 6, 10, 15, 20, 24, 27, 32, 37].findIndex((x) => i < x) ===
+            : [3, 6, 10, 15, 20, 24, 27, 32, 37, 41].findIndex((x) => i < x) ===
               group)) &&
         [a, b, ...nav.find((r) => r[0] === key).slice(2)]
           .join(" ")

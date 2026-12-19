@@ -90,6 +90,13 @@ export const convertPages = [
   ["insights", ChartNoAxesCombined, "نتائج الفانيل", "Funnel analytics"],
   ["rules", Waypoints, "قواعد الأتمتة", "Workflows"],
 ];
+import { Film, Layers, Repeat2, ChartSpline } from "lucide-react";
+export const productionPages = [
+  ["batch", Layers, "إنتاج الدفعات", "Batch production"],
+  ["ugc", Film, "استوديو UGC", "UGC studio"],
+  ["remix", Repeat2, "إعادة توظيف المحتوى", "Repurpose"],
+  ["creativeLab", ChartSpline, "تحليل الإبداعات", "Creative lab"],
+];
 export const nav = [
   ["home", LayoutDashboard, "نظرة عامة", "Overview"],
   ["projects", Layers3, "المشاريع", "Projects"],
@@ -120,6 +127,7 @@ export const nav = [
   ["report", FileChartColumn, "تقرير المنشورات", "Post report"],
   ...proPages,
   ...convertPages,
+  ...productionPages,
   ["settings", Settings2, "الإعدادات", "Settings"],
 ];
 export const labels = {

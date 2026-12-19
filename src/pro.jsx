@@ -95,7 +95,7 @@ function F({ label, v, set, k, type = "text", opts, min = 0, max = 1e8 }) {
 const fields = (v, set) => (k, label, type, opts, max, min) => (
   <F {...{ v, set, k, label, type, opts, max, min }} />
 );
-function AI({ data, question, done, creative = false }) {
+export function AI({ data, question, done, creative = false }) {
   const { t, ar } = use(),
     [key, K] = useState(""),
     [q, Q] = useState(question),

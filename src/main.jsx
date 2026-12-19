@@ -491,6 +491,7 @@ function App() {
   };
   const due = filter("tasks").filter((r) => !r.done && r.date <= day()).length;
   const dateFilter = [
+    "creativeLab",
     "intel",
     "manager",
     "revenue",
@@ -525,6 +526,7 @@ function App() {
       research: "products",
     }[page] || page;
   const sections = {
+    43: t("إنتاج المحتوى", "Production"),
     38: t("التتبع والتحويل", "Tracking & conversion"),
     33: t("أدوات القرار", "Decision tools"),
     0: t("الرئيسية", "Workspace"),
@@ -711,11 +713,14 @@ function App() {
               )}
               {page === "home" && (
                 <>
+                  <ProductionNav home />
                   <Nav6 />
                   <ProBar />
                 </>
               )}
-              {convertPages.some((x) => x[0] === page) ? (
+              {productionPages.some((x) => x[0] === page) ? (
+                <Production key={focus} page={page} />
+              ) : convertPages.some((x) => x[0] === page) ? (
                 <Conversion page={page} />
               ) : ["intel", "pilot", "canvas", "revenue", "manager"].includes(
                   page,
@@ -839,3 +844,7 @@ import { convertPages } from "./ui";
 import { autoRules } from "./conversion";
 import { Pro, ProBar } from "./pro";
 import "./pro.css";
+
+import { Production, ProductionNav } from "./production.jsx";
+import { productionPages } from "./ui";
+import "./production.css";

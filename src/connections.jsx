@@ -728,6 +728,16 @@ function Batch({ run }) {
                 )}
               </div>
             )}
+            {c.slidesId && (
+              <button onClick={() => go("slides", c.slidesId)}>
+                {t("فتح الكاروسيل", "Open carousel")}
+              </button>
+            )}
+            {c.shoot && (
+              <button onClick={() => go("ugc", c.id)}>
+                {t("خطة التصوير", "Shot list")}
+              </button>
+            )}
             <small dir="ltr">{c.url}</small>
             {!c.valid && (
               <p role="alert">
