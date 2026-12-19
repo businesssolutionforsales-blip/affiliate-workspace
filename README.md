@@ -52,3 +52,10 @@ The directory includes the original 20 tools, four campaign workflows, and three
 - /#queue can apply a saved single-product design to every valid matching post, preserving each destination and optional tracking ID. Identical inputs produce identical links. The page variants are a separate export and do not replace the original campaign.
 - /#slides edits two to ten text slides. Choose a size, palette, handle and direction. Save a design or export one PNG or a ZIP containing individual PNGs and preview.png. Change the placeholder handle to your own.
 - /#report compares equal-length periods for posts in scope. Log incremental daily results once per post. The sheet updates its own entries. Other finance records are separate. Do not repeat sales or commissions already recorded by other methods. Only costs and commissions attributed to a post appear here. Export CSV or use the print dialog to save a PDF.
+
+
+## Cloud Autopilot (selected offers only)
+
+The optional cloud worker is separate from the browser-based local Autopilot. After email sign-in, it syncs only offers explicitly selected in the Autopilot schedule (offer name, public page URL, project label, network, registry slug, commission/cookie metadata and check interval). It does not sync sales, recorded commissions, campaign records, personal tracking links, content, assets, AI keys or the rest of the local workspace.
+
+The Supabase Edge Function checks due public offer pages on a five-minute scheduler tick, extracts available page metadata and matching OpenAffiliate commission/cookie terms, stores snapshots and creates change alerts. The first check establishes a baseline. User records are isolated by Supabase Auth user ID and RLS. The worker rejects non-HTTPS and private-network destinations, limits redirects and response size, and backs off after repeated failures. Cloud monitoring can be paused or an offer and its history deleted from the Autopilot screen.
